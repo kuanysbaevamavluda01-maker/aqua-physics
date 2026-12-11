@@ -1,0 +1,3042 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQUA PHYSICS — Әр тамшыда білім, әр формулада жаңалық!</title>
+<style>
+  :root {
+    --bg-deep: #041c2c;
+    --bg-ocean: #07324c;
+    --bg-light: #eef9ff;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --aqua-1: #00b4d8;
+    --aqua-2: #0096c7;
+    --aqua-3: #48cae4;
+    --aqua-pale: #caf0f8;
+    --sea-dark: #023e8a;
+    --text-main: #06283d;
+    --text-muted: #476b82;
+    --text-light: #f0faff;
+    --success: #06a77d;
+    --danger: #d62828;
+    --warning: #f77f00;
+    --border: rgba(0, 150, 199, 0.22);
+    --shadow: 0 12px 32px rgba(2, 62, 138, 0.12);
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(160deg, #e0f7ff 0%, #caf0f8 45%, #e8f8ff 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.58;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated water bubbles background */
+  .bubbles-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: -80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.88), rgba(72,202,228,0.28) 60%, rgba(0,180,216,0.12) 100%);
+    border: 1px solid rgba(255,255,255,0.68);
+    animation: rise linear infinite;
+  }
+
+  @keyframes rise {
+    0% {
+      transform: translateY(0) translateX(0) scale(0.85);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.75;
+    }
+    50% {
+      transform: translateY(-50vh) translateX(18px) scale(1);
+    }
+    85% {
+      opacity: 0.6;
+    }
+    100% {
+      transform: translateY(-115vh) translateX(-14px) scale(1.1);
+      opacity: 0;
+    }
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(90deg, rgba(4, 28, 44, 0.95), rgba(2, 62, 138, 0.93), rgba(0, 119, 182, 0.93));
+    backdrop-filter: blur(14px);
+    color: var(--text-light);
+    border-bottom: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 6px 24px rgba(2, 30, 56, 0.22);
+  }
+
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-mini {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: #fff;
+  }
+
+  .brand-mini-title {
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    font-size: 1.08rem;
+    line-height: 1.1;
+  }
+
+  .brand-mini-sub {
+    font-size: 0.72rem;
+    color: var(--aqua-pale);
+    opacity: 0.92;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .nav-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e6f7ff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+  }
+
+  .nav-btn:hover {
+    background: rgba(72, 202, 228, 0.25);
+    transform: translateY(-1px);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, #48cae4, #00b4d8);
+    color: #032539;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(72, 202, 228, 0.45);
+  }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .points-badge {
+    background: linear-gradient(135deg, #90e0ef, #00b4d8);
+    color: #032236;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+  }
+
+  /* Main Container */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 22px 18px 64px;
+  }
+
+  .section-view {
+    display: none;
+    animation: fadeIn 0.28s ease;
+  }
+
+  .section-view.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Hero Section */
+  .hero-card {
+    background: linear-gradient(135deg, #032b44 0%, #054a73 52%, #0077b6 100%);
+    color: #fff;
+    border-radius: 26px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 44px rgba(3, 43, 68, 0.26);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+
+  .hero-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 78px;
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 28px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-card {
+      padding: 22px;
+    }
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    color: var(--aqua-pale);
+    margin-bottom: 14px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.08;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #ffffff, #90e0ef, #48cae4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    font-weight: 700;
+    color: #e0f7ff;
+    margin-bottom: 8px;
+  }
+
+  .hero-motto {
+    font-size: 1.02rem;
+    color: #b8ecfa;
+    font-style: italic;
+    margin-bottom: 22px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #48cae4, #00b4d8);
+    color: #022538;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 180, 216, 0.38);
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(72, 202, 228, 0.5);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .btn-outline {
+    background: #fff;
+    color: var(--sea-dark);
+    border: 1.5px solid var(--aqua-2);
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-outline:hover {
+    background: var(--aqua-pale);
+  }
+
+  .hero-mini-profile {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .bottle-showcase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .bottle-float {
+    animation: floatBottle 4.5s ease-in-out infinite;
+    filter: drop-shadow(0 18px 28px rgba(0, 212, 255, 0.28));
+  }
+
+  @keyframes floatBottle {
+    0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+    50% { transform: translateY(-10px) rotate(1.5deg); }
+  }
+
+  /* Cards & Grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 720px) {
+    .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+
+  .card-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .section-banner {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .section-banner h2 {
+    font-size: 1.7rem;
+    font-weight: 850;
+    color: var(--sea-dark);
+  }
+
+  .section-banner p {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+  }
+
+  .stat-box {
+    background: linear-gradient(145deg, #ffffff, #e6f7ff);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .stat-val {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--sea-dark);
+  }
+
+  .stat-lbl {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Level Progress Bar */
+  .level-track {
+    height: 12px;
+    background: #d8f1fa;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+
+  .level-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0096c7, #00b4d8, #48cae4);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  /* Form controls */
+  label.field-label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--sea-dark);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="password"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(0, 150, 199, 0.28);
+    background: #fff;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--aqua-1);
+    box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.16);
+  }
+
+  /* Pills & Badges */
+  .pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--aqua-pale);
+    color: var(--sea-dark);
+  }
+
+  .pill-easy { background: #d8f3dc; color: #1b4332; }
+  .pill-medium { background: #fff3cd; color: #7c4d00; }
+  .pill-hard { background: #ffe5ec; color: #800f2f; }
+
+  /* Grade & Topic Chips */
+  .chip-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chip.active {
+    background: linear-gradient(135deg, #0096c7, #00b4d8);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  /* Question Box */
+  .question-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(0, 150, 199, 0.25);
+    background: #f7fcff;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    margin-bottom: 8px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: var(--aqua-pale);
+    border-color: var(--aqua-2);
+  }
+
+  .option-btn.selected {
+    background: #d0f0fd;
+    border-color: var(--sea-dark);
+  }
+
+  .option-btn.correct {
+    background: #d8f3dc;
+    border-color: #2d6a4f;
+    color: #1b4332;
+  }
+
+  .option-btn.wrong {
+    background: #ffe5ec;
+    border-color: #c9184a;
+    color: #800f2f;
+  }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    border-left: 5px solid var(--aqua-2);
+    background: #f0faff;
+  }
+
+  .feedback-box.ok {
+    border-left-color: var(--success);
+    background: #ecfdf5;
+  }
+
+  .feedback-box.err {
+    border-left-color: var(--danger);
+    background: #fff1f2;
+  }
+
+  /* Formula Cards */
+  .formula-expr {
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--sea-dark);
+    background: linear-gradient(90deg, #e8f8ff, #f4fbff);
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px dashed rgba(0, 150, 199, 0.45);
+    margin: 10px 0 12px;
+    text-align: center;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  th, td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(0, 150, 199, 0.12);
+  }
+
+  th {
+    background: #e6f7ff;
+    color: var(--sea-dark);
+    font-weight: 800;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 999;
+    background: #032b44;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 14px;
+    border-left: 4px solid var(--aqua-3);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    font-weight: 600;
+    font-size: 0.92rem;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: all 0.25s ease;
+    pointer-events: none;
+    max-width: 360px;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Bottle Label Preview */
+  .bottle-label-preview {
+    background: linear-gradient(135deg, #023e8a 0%, #0096c7 55%, #48cae4 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 10px 24px rgba(2, 62, 138, 0.22);
+    border: 2px solid rgba(255,255,255,0.45);
+    flex-wrap: wrap;
+  }
+
+  .qr-box {
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1.2fr;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+    background: #f4fbff;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .match-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated Water Bubbles -->
+<div class="bubbles-layer" id="bubblesLayer" aria-hidden="true"></div>
+
+<!-- Top Navigation Bar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-mini" onclick="navigateTo('home')">
+      <svg width="36" height="36" viewBox="0 0 48 48" fill="none">
+        <defs>
+          <linearGradient id="dropGrad" x1="12" y1="4" x2="36" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#90e0ef"/>
+            <stop offset="55%" stop-color="#00b4d8"/>
+            <stop offset="100%" stop-color="#0077b6"/>
+          </linearGradient>
+        </defs>
+        <path d="M24 4C24 4 9 20.5 9 30.5C9 38.78 15.72 45 24 45C32.28 45 39 38.78 39 30.5C39 20.5 24 4 24 4Z" fill="url(#dropGrad)" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="24" cy="31" r="6.5" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <circle cx="24" cy="31" r="2.2" fill="#ffffff"/>
+        <ellipse cx="18.5" cy="24" rx="2.4" ry="4.5" transform="rotate(-18 18.5 24)" fill="#ffffff" opacity="0.65"/>
+      </svg>
+      <div>
+        <div class="brand-mini-title">AQUA PHYSICS</div>
+        <div class="brand-mini-sub">Ақтау • 5–11 сынып</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="mainNav">
+      <button class="nav-btn active" data-tab="home" onclick="navigateTo('home')">Басты бет</button>
+      <button class="nav-btn" data-tab="profile" onclick="navigateTo('profile')">Профиль</button>
+      <button class="nav-btn" data-tab="curriculum" onclick="navigateTo('curriculum')">Оқу бағдарламасы</button>
+      <button class="nav-btn" data-tab="practice" onclick="navigateTo('practice')">Тапсырмалар</button>
+      <button class="nav-btn" data-tab="formulas" onclick="navigateTo('formulas')">Формулалар</button>
+      <button class="nav-btn" data-tab="ent" onclick="navigateTo('ent')">ҰБТ дайындығы</button>
+      <button class="nav-btn" data-tab="challenges" onclick="navigateTo('challenges')">Акциялар</button>
+      <button class="nav-btn" data-tab="leaderboard" onclick="navigateTo('leaderboard')">Рейтинг</button>
+      <button class="nav-btn" data-tab="qr" onclick="navigateTo('qr')">QR-код</button>
+      <button class="nav-btn" data-tab="admin" onclick="navigateTo('admin')">Әкімші</button>
+    </nav>
+
+    <div class="user-pill" onclick="navigateTo('profile')" title="Профильді ашу">
+      <span id="navUserName">Оқушы</span>
+      <span class="points-badge" id="navUserPoints">0 ұпай</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 1. HOME SECTION -->
+  <section id="view-home" class="section-view active">
+    <div class="hero-card">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-tag">💧 Су бөтелкесіндегі QR білім платформасы • Ақтау</div>
+          <h1 class="hero-title">AQUA PHYSICS</h1>
+          <div class="hero-subtitle">Физиканы сумен бірге үйрен!</div>
+          <p class="hero-motto">«Әр тамшыда — білім, әр формулада — жаңалық!»</p>
+
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="navigateTo('practice')">🚀 Оқуды бастау</button>
+            <button class="btn-secondary" onclick="navigateTo('profile')">👤 Профильді баптау</button>
+            <button class="btn-secondary" onclick="navigateTo('qr')">📱 Бөтелке QR-коды</button>
+          </div>
+
+          <div class="hero-mini-profile">
+            <div>
+              <div style="font-size:0.78rem; color:#caf0f8; text-transform:uppercase; letter-spacing:0.5px;">Жеке профиль</div>
+              <div style="font-size:1.05rem; font-weight:800;" id="heroProfileSummary">Оқушы • 7-сынып • Тамшы</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.78rem; color:#caf0f8;">Жинаған ұпай</div>
+              <div style="font-size:1.35rem; font-weight:900; color:#90e0ef;" id="heroPointsDisplay">0 ұпай</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom SVG Transparent Water Bottle -->
+        <div class="bottle-showcase">
+          <div class="bottle-float">
+            <svg width="220" height="310" viewBox="0 0 220 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bottleBody" x1="45" y1="60" x2="175" y2="290" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+                  <stop offset="45%" stop-color="#90e0ef" stop-opacity="0.26"/>
+                  <stop offset="100%" stop-color="#00b4d8" stop-opacity="0.38"/>
+                </linearGradient>
+                <linearGradient id="waterFill" x1="110" y1="130" x2="110" y2="292" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#48cae4" stop-opacity="0.72"/>
+                  <stop offset="60%" stop-color="#0096c7" stop-opacity="0.82"/>
+                  <stop offset="100%" stop-color="#023e8a" stop-opacity="0.9"/>
+                </linearGradient>
+                <linearGradient id="capGrad" x1="80" y1="15" x2="140" y2="45" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#48cae4"/>
+                  <stop offset="100%" stop-color="#0077b6"/>
+                </linearGradient>
+              </defs>
+
+              <ellipse cx="110" cy="300" rx="56" ry="7" fill="#032b44" opacity="0.22"/>
+              <rect x="84" y="16" width="52" height="24" rx="6" fill="url(#capGrad)" stroke="#caf0f8" stroke-width="2"/>
+              <line x1="94" y1="16" x2="94" y2="40" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+              <line x1="105" y1="16" x2="105" y2="40" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+              <line x1="116" y1="16" x2="116" y2="40" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+              <line x1="127" y1="16" x2="127" y2="40" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+
+              <path d="M88 40H132V62C132 70 158 78 160 94V276C160 286 151 294 140 294H80C69 294 60 286 60 276V94C62 78 88 70 88 62V40Z" fill="url(#bottleBody)" stroke="#ffffff" stroke-width="2.5"/>
+              <path d="M64 134C78 126 94 142 110 134C126 126 142 142 156 134V275C156 283 148 290 139 290H81C72 290 64 283 64 275V134Z" fill="url(#waterFill)"/>
+
+              <rect x="62" y="156" width="96" height="84" rx="10" fill="#ffffff" fill-opacity="0.92"/>
+              <text x="110" y="177" text-anchor="middle" fill="#023e8a" font-size="11.5" font-weight="900">AQUA PHYSICS</text>
+              <text x="110" y="192" text-anchor="middle" fill="#0077b6" font-size="8" font-weight="700">ρ = m/V • p = ρgh</text>
+              <rect x="94" y="199" width="32" height="32" rx="4" fill="#041c2c"/>
+              <rect x="98" y="203" width="8" height="8" fill="#ffffff"/>
+              <rect x="114" y="203" width="8" height="8" fill="#ffffff"/>
+              <rect x="98" y="219" width="8" height="8" fill="#ffffff"/>
+              <rect x="114" y="215" width="4" height="4" fill="#48cae4"/>
+              <rect x="120" y="221" width="6" height="6" fill="#ffffff"/>
+
+              <circle cx="82" cy="256" r="4" fill="#ffffff" opacity="0.7"/>
+              <circle cx="136" cy="264" r="5.5" fill="#ffffff" opacity="0.55"/>
+              <circle cx="142" cy="148" r="3.5" fill="#ffffff" opacity="0.8"/>
+              <path d="M74 96V266" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+            </svg>
+          </div>
+          <div style="font-size:0.82rem; color:#caf0f8; margin-top:4px; text-align:center;">
+            QR-кодты сканерле • Білім тамшысын жина
+          </div>
+        </div>
+      </div>
+
+      <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none">
+        <path fill="#e0f7ff" d="M0,32L80,37.3C160,43,320,53,480,53.3C640,53,800,43,960,37.3C1120,32,1280,32,1360,32L1440,32L1440,80L1360,80C1280,80,1120,80,960,80C800,80,640,80,480,80C320,80,160,80,80,80L0,80Z"></path>
+      </svg>
+    </div>
+
+    <!-- Home Quick Stats & Daily Task -->
+    <div class="grid-4" style="margin-top:22px;">
+      <div class="stat-box">
+        <div class="stat-lbl">Ағымдағы деңгей</div>
+        <div class="stat-val" id="homeLevelName">Тамшы</div>
+        <div class="level-track"><div class="level-fill" id="homeLevelBar" style="width:10%"></div></div>
+        <div style="font-size:0.78rem; color:var(--text-muted);" id="homeLevelNext">«Толқын» деңгейіне: 50 ұпай</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-lbl">Шығарылған тапсырма</div>
+        <div class="stat-val" id="homeSolvedCount">0</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Дұрыс жауап: +10 / Күрделі: +20</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-lbl">Қатысқан акциялар</div>
+        <div class="stat-val" id="homeChallengesCount">0 / 5</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Оқу белсенділігі үшін марапат</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-lbl">Ақтау су физикасы</div>
+        <div style="font-size:0.88rem; font-weight:700; color:var(--sea-dark); margin-top:4px;">Каспий • МАЭК тұщыту</div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Булану, конденсация және осмос құбылыстары зерттеледі.</div>
+      </div>
+    </div>
+
+    <!-- Daily Challenge & Quick Modules -->
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="card">
+        <div class="card-header-row">
+          <h3 style="color:var(--sea-dark);">🌟 Күнделікті тапсырма (+15 бонус ұпай)</h3>
+          <span class="pill" id="dailyStatusPill">Белсенді</span>
+        </div>
+        <p style="margin-bottom:12px; color:var(--text-main);">
+          Таза судың тығыздығы ρ = 1000 кг/м³ (ал Каспий теңізі суының тығыздығы шамамен 1012 кг/м³). Тереңдігі h = 5 м нүктеде таза судың гидростатикалық қысымы қандай? (g = 10 Н/кг)
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="number" id="dailyAnswerInput" placeholder="Жауабын Па-мен жаз (мыс: 50000)" style="max-width:260px;">
+          <button class="btn-primary" onclick="submitDailyChallenge()">Тексеру</button>
+        </div>
+        <div id="dailyFeedback" style="margin-top:10px; font-size:0.9rem;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h3 style="color:var(--sea-dark);">🧭 Жылдам өту</h3>
+          <span class="pill">5–11 сынып</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:14px;">
+          Қажетті бөлімді бір басу арқылы аш: сыныптық есептер, формулалар, ҰБТ тесттері немесе QR-код генераторы.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn-outline" onclick="navigateTo('curriculum')">📚 Оқу бағдарламасы</button>
+          <button class="btn-outline" onclick="navigateTo('formulas')">📐 Формулалар</button>
+          <button class="btn-outline" onclick="navigateTo('ent')">🎓 ҰБТ дайындығы</button>
+          <button class="btn-outline" onclick="navigateTo('challenges')">🏆 Акциялар</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PROFILE SECTION -->
+  <section id="view-profile" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>👤 Оқушы профилі</h2>
+        <p>Атыңды немесе лақап атыңды енгіз, сыныбыңды және оқу деңгейіңді таңда. Барлық деректер сақталады.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="color:var(--sea-dark); margin-bottom:14px;">Жеке мәліметтерді баптау</h3>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="profName">Аты немесе лақап аты (рейтингте көрінеді)</label>
+          <input type="text" id="profName" placeholder="Мысалы: Аружан немесе Aqua_Nurlan">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="profCity">Қала / Аймақ</label>
+          <input type="text" id="profCity" placeholder="Ақтау қаласы">
+        </div>
+        <div class="grid-2" style="gap:12px; margin-bottom:16px;">
+          <div>
+            <label class="field-label" for="profGrade">Сынып (5–11)</label>
+            <select id="profGrade">
+              <option value="5">5-сынып</option>
+              <option value="6">6-сынып</option>
+              <option value="7">7-сынып</option>
+              <option value="8">8-сынып</option>
+              <option value="9">9-сынып</option>
+              <option value="10">10-сынып</option>
+              <option value="11">11-сынып</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="profLevel">Оқу деңгейі</label>
+            <select id="profLevel">
+              <option value="easy">Жеңіл</option>
+              <option value="medium">Орташа</option>
+              <option value="hard">Күрделі</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveProfile()">💾 Профильді сақтау</button>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--sea-dark); margin-bottom:14px;">🏅 Жеке жетістіктер мен деңгей</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div>
+            <div style="font-size:1.25rem; font-weight:850; color:var(--sea-dark);" id="profBadgeTitle">Тамшы</div>
+            <div style="font-size:0.85rem; color:var(--text-muted);" id="profBadgeDesc">0–49 ұпай аралығы</div>
+          </div>
+          <div style="font-size:1.6rem; font-weight:900; color:var(--aqua-2);" id="profTotalPoints">0 ұпай</div>
+        </div>
+        <div class="level-track"><div class="level-fill" id="profLevelBar" style="width:0%"></div></div>
+
+        <div style="margin-top:16px;">
+          <div class="field-label">Деңгейлер шкаласы:</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.86rem;">
+            <div class="stat-box" style="padding:10px;">💧 <b>0–49:</b> Тамшы</div>
+            <div class="stat-box" style="padding:10px;">🌊 <b>50–149:</b> Толқын</div>
+            <div class="stat-box" style="padding:10px;">🔬 <b>150–299:</b> Зерттеуші</div>
+            <div class="stat-box" style="padding:10px;">🏆 <b>300+:</b> Aqua Champion</div>
+          </div>
+        </div>
+
+        <div id="profAchievementsList" style="margin-top:16px; display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CURRICULUM SECTION -->
+  <section id="view-curriculum" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>📚 Сыныптарға арналған оқу бағдарламасы (5–11 сынып)</h2>
+        <p>Әр сыныптың тақырыптары су мысалдарымен байланыстырылған. Тақырыпты таңдап, тікелей есеп шығаруға өт.</p>
+      </div>
+    </div>
+
+    <div class="chip-row" id="curriculumGradeChips"></div>
+    <div id="curriculumContent"></div>
+  </section>
+
+  <!-- 4. PRACTICE TASKS SECTION -->
+  <section id="view-practice" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>🧩 Интерактивті тапсырмалар жүйесі</h2>
+        <p>5 түрлі формат • Жеңіл, орташа, күрделі деңгей • Қайталанбайтын сұрақтар базасы</p>
+      </div>
+      <div class="pill" id="practiceScoreInfo">Дұрыс: +10 ұпай • Күрделі: +20 ұпай</div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="grid-4" style="gap:12px;">
+        <div>
+          <label class="field-label" for="filterGrade">Сынып</label>
+          <select id="filterGrade" onchange="onFilterChange()">
+            <option value="all">Барлық сынып (5–11)</option>
+            <option value="5">5-сынып</option>
+            <option value="6">6-сынып</option>
+            <option value="7">7-сынып</option>
+            <option value="8">8-сынып</option>
+            <option value="9">9-сынып</option>
+            <option value="10">10-сынып</option>
+            <option value="11">11-сынып</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="filterDiff">Күрделілік деңгейі</label>
+          <select id="filterDiff" onchange="onFilterChange()">
+            <option value="all">Барлық деңгей</option>
+            <option value="easy">Жеңіл</option>
+            <option value="medium">Орташа</option>
+            <option value="hard">Күрделі</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="filterType">Тапсырма түрі</label>
+          <select id="filterType" onchange="onFilterChange()">
+            <option value="all">Барлық түрлері</option>
+            <option value="mcq">4 нұсқалы тест</option>
+            <option value="calc">Есеп шығару</option>
+            <option value="match">Формуланы сәйкестендіру</option>
+            <option value="fill">Бос орынды толтыру</option>
+            <option value="tf">Дұрыс / Бұрыс тұжырым</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="btn-outline" style="width:100%;" onclick="resetSeenQuestions()">🔄 Жаңа сұрақтар айналымы</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="questionArea"></div>
+  </section>
+
+  <!-- 5. FORMULAS REFERENCE SECTION -->
+  <section id="view-formulas" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>📐 Физика формулаларының анықтамалығы</h2>
+        <p>Міндетті 14 формула: шамалардың түсіндірмесі, ХБЖ бірліктері, су мысалы және шығарылған есеп</p>
+      </div>
+      <input type="text" id="formulaSearch" placeholder="Формула немесе шама бойынша іздеу..." oninput="renderFormulas()" style="max-width:290px;">
+    </div>
+
+    <div class="grid-2" id="formulasGrid"></div>
+  </section>
+
+  <!-- 6. ENT (ҰБТ) PREPARATION SECTION -->
+  <section id="view-ent" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>🎓 ҰБТ дайындығы (10–11 сынып)</h2>
+        <p>Тақырыптық тест, аралас тест, 15 минуттық уақытпен сынақ тесті, нәтижені талдау және қатемен жұмыс</p>
+      </div>
+    </div>
+
+    <div class="card" id="entSetupCard">
+      <h3 style="color:var(--sea-dark); margin-bottom:14px;">Тест режимін таңда</h3>
+      <div class="grid-3" style="gap:14px; margin-bottom:16px;">
+        <div>
+          <label class="field-label" for="entMode">Тест түрі</label>
+          <select id="entMode">
+            <option value="topic">Тақырыптық тест (8 сұрақ)</option>
+            <option value="mixed">Аралас тест (10 сұрақ)</option>
+            <option value="timed">Уақытпен сынақ тесті (10 сұрақ, 15 мин)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="entTopic">Тақырып бағыты</label>
+          <select id="entTopic">
+            <option value="all">Барлық 10–11 сынып тақырыптары</option>
+            <option value="Механика">Механика</option>
+            <option value="Молекулалық физика және термодинамика">Молекулалық физика және термодинамика</option>
+            <option value="Электродинамика және магнит өрісі">Электродинамика және магнит өрісі</option>
+            <option value="Тербелістер, толқындар және оптика">Тербелістер, толқындар және оптика</option>
+            <option value="Атомдық және ядролық физика">Атомдық және ядролық физика</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn-primary" style="width:100%;" onclick="startEntTest()">▶️ Тестті бастау</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="entRunnerArea"></div>
+    <div id="entAnalysisArea"></div>
+  </section>
+
+  <!-- 7. CHALLENGES & CAMPAIGNS SECTION -->
+  <section id="view-challenges" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>🌊 Акциялар мен челлендждер</h2>
+        <p>Ұпай мен марапат тек оқу белсенділігі үшін беріледі. Суды шамадан тыс ішуге немесе бөтелке сатып алуға бағытталмаған.</p>
+      </div>
+    </div>
+
+    <div class="grid-2" id="challengesGrid"></div>
+
+    <!-- Aktau Water Mystery Interactive Mini-Task -->
+    <div class="card" style="margin-top:22px;">
+      <div class="card-header-row">
+        <h3 style="color:var(--sea-dark);">🏜️ «Ақтаудың су құпиясы» — Зерттеу тапсырмасы (+20 ұпай)</h3>
+        <span class="pill">Ақтау • МАЭК & Каспий</span>
+      </div>
+      <p style="color:var(--text-main); margin-bottom:12px;">
+        Ақтау қаласында теңіз суын тұщыландыру үшін дистилляция және кері осмос технологиялары қолданылады. Су буланғанда және конденсацияланғанда қандай физикалық үдеріс жүреді?
+      </p>
+      <div id="aktauQuizOptions">
+        <button class="option-btn" onclick="answerAktauQuiz(0, this)">А) Тұздар бумен бірге ұшады, сондықтан сүзгіден өткізеді</button>
+        <button class="option-btn" onclick="answerAktauQuiz(1, this)">Б) Таза H₂O молекулалары буға айналып, суығанда тұщы су күйінде конденсацияланады</button>
+        <button class="option-btn" onclick="answerAktauQuiz(2, this)">В) Судың тығыздығы нөлге теңеледі</button>
+        <button class="option-btn" onclick="answerAktauQuiz(3, this)">Г) Тек магнит өрісінің әсерінен тұз бөлінеді</button>
+      </div>
+      <div id="aktauQuizResult" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- 8. LEADERBOARD SECTION -->
+  <section id="view-leaderboard" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>🏆 Рейтинг жүйесі</h2>
+        <p>Оқушылардың жеке деректерін қорғау үшін лақап ат қолданылады. Ұпайлар нақты уақытта жаңартылады.</p>
+      </div>
+      <div class="chip-row" style="margin-bottom:0;">
+        <button class="chip active" id="lbTabPersonal" onclick="switchLeaderboard('personal')">Жеке / Үздіктер</button>
+        <button class="chip" id="lbTabWeekly" onclick="switchLeaderboard('weekly')">Апталық рейтинг</button>
+        <button class="chip" id="lbTabClass" onclick="switchLeaderboard('class')">Сыныптар сайысы</button>
+      </div>
+    </div>
+
+    <div class="card" id="leaderboardContainer"></div>
+  </section>
+
+  <!-- 9. QR CODE SYSTEM SECTION -->
+  <section id="view-qr" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>📱 Су бөтелкесіне арналған QR-код генераторы</h2>
+        <p>Тұрақты URL мекенжайын орнат және бөтелке жапсырмасына жапсыруға дайын дәл QR-кодты жаса.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="color:var(--sea-dark); margin-bottom:12px;">QR-код баптаулары</h3>
+        <label class="field-label" for="qrUrlInput">Тұрақты веб-мекенжай (URL)</label>
+        <input type="text" id="qrUrlInput" value="https://aquaphysics.kz/?source=bottle_aktau" oninput="updateQrGenerator()" style="margin-bottom:12px;">
+
+        <label class="field-label" for="qrLabelText">Жапсырмадағы қысқа мәтін</label>
+        <input type="text" id="qrLabelText" value="Сканерле • Физиканы сумен бірге үйрен!" oninput="updateQrGenerator()" style="margin-bottom:16px;">
+
+                <div style="margin-bottom:14px;">
+          <div class="field-label">Жылдам бөлім сілтемелері (сканерлегенде сол бөлімге өтеді):</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="chip" type="button" onclick="setQrPreset('https://aquaphysics.kz/?source=bottle_aktau', 'Сканерле • Физиканы сумен бірге үйрен!')">Басты бет</button>
+            <button class="chip" type="button" onclick="setQrPreset('https://aquaphysics.kz/?source=bottle_aktau&tab=practice', 'Бөтелкедегі есепті шығар!')">Тапсырмалар</button>
+            <button class="chip" type="button" onclick="setQrPreset('https://aquaphysics.kz/?source=bottle_aktau&tab=ent', 'ҰБТ сынақ тестін тапсыр!')">ҰБТ дайындығы</button>
+            <button class="chip" type="button" onclick="setQrPreset('https://aquaphysics.kz/?source=bottle_aktau&tab=formulas', '14 негізгі формула!')">Формулалар</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="downloadQrPng()">⬇️ QR жапсырманы PNG етіп жүктеу</button>
+          <button class="btn-outline" onclick="copyQrUrl()">📋 Сілтемені көшіру</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--sea-dark); margin-bottom:12px;">Бөтелке жапсырмасының макеті</h3>
+        <div class="bottle-label-preview" id="bottleLabelCard">
+          <div style="flex:1; min-width:190px;">
+            <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:#caf0f8; font-weight:700;">AQUA PHYSICS • АҚТАУ</div>
+            <div style="font-size:1.35rem; font-weight:900; margin:4px 0;">Әр тамшыда — білім!</div>
+            <div style="font-size:0.86rem; color:#e0f7ff;" id="qrLabelPreviewText">Сканерле • Физиканы сумен бірге үйрен!</div>
+            <div style="font-size:0.74rem; color:#caf0f8; margin-top:8px; word-break:break-all;" id="qrUrlPreviewText">https://aquaphysics.kz/?source=bottle_aktau</div>
+          </div>
+          <div class="qr-box">
+            <canvas id="qrCanvas" width="160" height="160"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. ADMIN PANEL SECTION -->
+  <section id="view-admin" class="section-view">
+    <div class="section-banner">
+      <div>
+        <h2>🛠️ Әкімші панелі</h2>
+        <p>Жаңа тапсырма қосу, акция марапаттарын бекіту, сынып/тақырып басқару және статистика</p>
+      </div>
+    </div>
+
+    <div class="card" id="adminLoginBox" style="max-width:460px;">
+      <h3 style="color:var(--sea-dark); margin-bottom:10px;">Әкімші жүйесіне кіру</h3>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+        Кіру кілті: <code style="background:#e6f7ff; padding:2px 6px; border-radius:6px;">admin123</code>
+      </p>
+      <label class="field-label" for="adminPassInput">Құпия сөз</label>
+      <input type="password" id="adminPassInput" placeholder="Құпия сөзді енгіз" style="margin-bottom:12px;">
+      <button class="btn-primary" onclick="loginAdmin()">Кіру</button>
+      <div id="adminLoginErr" style="color:var(--danger); font-size:0.86rem; margin-top:8px;"></div>
+    </div>
+
+    <div id="adminDashboard" style="display:none;">
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="stat-box">
+          <div class="stat-lbl">Сұрақтар базасы</div>
+          <div class="stat-val" id="adminQCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Акциялар саны</div>
+          <div class="stat-val" id="adminCCount">5</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Рейтингтегі қатысушы</div>
+          <div class="stat-val" id="adminUCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Жалпы жиналған ұпай</div>
+          <div class="stat-val" id="adminTotalPts">0</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:var(--sea-dark); margin-bottom:12px;">➕ Жаңа тапсырма қосу</h3>
+          <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+            <div>
+              <label class="field-label">Сынып</label>
+              <select id="newQGrade">
+                <option value="5">5</option><option value="6">6</option><option value="7" selected>7</option>
+                <option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Деңгей</label>
+              <select id="newQDiff">
+                <option value="easy">Жеңіл (+10 ұпай)</option>
+                <option value="medium">Орташа (+10 ұпай)</option>
+                <option value="hard">Күрделі (+20 ұпай)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label">Тақырып</label>
+          <input type="text" id="newQTopic" placeholder="Мысалы: Архимед күші" style="margin-bottom:10px;">
+
+          <label class="field-label">Сұрақ мәтіні</label>
+          <textarea id="newQPrompt" rows="2" placeholder="Есеп немесе сұрақ мәтіні..." style="margin-bottom:10px;"></textarea>
+
+          <label class="field-label">4 нұсқа (үтірмен бөліп жаз, 1-шісі дұрыс)</label>
+          <input type="text" id="newQOptions" placeholder="100 Н, 200 Н, 50 Н, 10 Н" style="margin-bottom:10px;">
+
+          <label class="field-label">Түсіндірме / Шығарылуы</label>
+          <textarea id="newQExplain" rows="2" placeholder="Толық түсіндірме..." style="margin-bottom:12px;"></textarea>
+
+          <button class="btn-primary" onclick="adminAddQuestion()">Тапсырманы сақтау</button>
+        </div>
+
+        <div class="card">
+          <h3 style="color:var(--sea-dark); margin-bottom:12px;">🏆 Акция марапаттарын бекіту</h3>
+          <div id="adminChallengesList"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+          <h4 style="color:var(--sea-dark); margin-bottom:8px;">Жаңа акция / челлендж ашу</h4>
+          <input type="text" id="newChTitle" placeholder="Акция атауы" style="margin-bottom:8px;">
+          <input type="text" id="newChReward" placeholder="Марапат атауы (мыс: Aqua сертификаты)" style="margin-bottom:10px;">
+          <button class="btn-outline" onclick="adminAddChallenge()">Акцияны қосу</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+/* =========================================================================
+   1. STATE & STORAGE
+   ========================================================================= */
+const STORAGE_KEY = "AQUA_PHYSICS_STATE_V2";
+
+const DEFAULT_CHALLENGES = [
+  {
+    id: "week-researcher",
+    title: "Аптаның зерттеушісі",
+    desc: "Апта бойы ең көп физикалық есеп пен тест орындаған үздік оқушылар марапатталады.",
+    reward: "«Аптаның зерттеушісі» цифрлық төсбелгісі және +50 бонус ұпай",
+    approvedWinner: "Аружан_7А (185 ұпай)",
+    joined: false
+  },
+  {
+    id: "class-battle",
+    title: "Сыныптар сайысы",
+    desc: "5–11 сыныптар жинаған оқу ұпайлары бойынша өзара жарысады.",
+    reward: "Үздік сыныпқа «Aqua Сынып Кубогы»",
+    approvedWinner: "8-сынып (410 ұпай)",
+    joined: false
+  },
+  {
+    id: "formula-marathon",
+    title: "Формула марафоны",
+    desc: "Негізгі физикалық формулаларды, өлшем бірліктерін және су мысалдарын білу жарысы.",
+    reward: "«Формула шебері» сертификаты",
+    approvedWinner: "Нұрсұлтан_9Б (220 ұпай)",
+    joined: false
+  },
+  {
+    id: "aktau-water",
+    title: "Ақтаудың су құпиясы",
+    desc: "Ақтау қаласының су ресурстары, Каспий теңізі мен тұщыту үдерістері туралы танымдық тапсырмалар.",
+    reward: "«Каспий зерттеушісі» мәртебесі",
+    approvedWinner: "Данияр_8Б (160 ұпай)",
+    joined: false
+  },
+  {
+    id: "ent-10-steps",
+    title: "ҰБТ-ға 10 қадам",
+    desc: "10–11 сынып оқушыларына арналған 10 қадамдық жүйелі ҰБТ дайындық бағдарламасы.",
+    reward: "«ҰБТ дайындығы — 100%» үздік нәтиже белгісі",
+    approvedWinner: "Айзере_11А (295 ұпай)",
+    joined: false
+  }
+];
+
+const INITIAL_LEADERBOARD = [
+  { name: "Айзере_11А", grade: "11", points: 340, weekly: 120, isUser: false },
+  { name: "Нұрсұлтан_9Б", grade: "9", points: 265, weekly: 95, isUser: false },
+  { name: "Аружан_7А", grade: "7", points: 190, weekly: 110, isUser: false },
+  { name: "Данияр_8Б", grade: "8", points: 155, weekly: 75, isUser: false },
+  { name: "Мәдина_10А", grade: "10", points: 120, weekly: 60, isUser: false },
+  { name: "Ерасыл_6В", grade: "6", points: 80, weekly: 45, isUser: false },
+  { name: "Әлихан_5А", grade: "5", points: 55, weekly: 35, isUser: false }
+];
+
+const CURRICULUM_DATA = {
+  "5": {
+    title: "5-сынып • Су және табиғат құбылыстарының бастауы",
+    topics: [
+      { name: "Судың үш күйі", summary: "Мұз (қатты күй), су (сұйық күй), су буы (газ күй) — температура өзгергенде күйлері ауысады." },
+      { name: "Масса және көлем", summary: "Денедегі зат мөлшерін масса (m, кг), ал кеңістіктегі орнын көлем (V, л, м³) сипаттайды." },
+      { name: "Температура", summary: "Дененің жылыну дәрежесін термометрмен өлшейді (°C)." },
+      { name: "Өлшем бірліктері", summary: "Ұзындық (м, см, мм), масса (кг, г), уақыт (с, мин, сағ), көлем (л, мл)." },
+      { name: "Су айналымы", summary: "Күн жылуынан булану → бұлт түзілу → жауын-шашын → Каспий мен өзендерге қайту." },
+      { name: "Қарапайым физикалық құбылыстар", summary: "Балқу, қатаю, булану, конденсация және қозғалыс." }
+    ]
+  },
+  "6": {
+    title: "6-сынып • Өлшеулер, бөлшектер және су әлемі",
+    topics: [
+      { name: "Судың үш күйі", summary: "Молекулалардың қозғалыс жылдамдығы мен арақашықтығы күйге тәуелді." },
+      { name: "Масса және көлем", summary: "Мензурка арқылы сұйық пен батырылған дененің көлемін анықтау." },
+      { name: "Температура", summary: "Бөлме, қайнау (100 °C) және мұздың еру (0 °C) температуралары." },
+      { name: "Өлшем бірліктері", summary: "ХБЖ бірліктеріне келтіру және дәлдік (бөлік құны)." },
+      { name: "Су айналымы", summary: "Жер бетіндегі су қорының үздіксіз айналымы." },
+      { name: "Қарапайым физикалық құбылыстар", summary: "Диффузия (бояудың суда таралуы), жылу берілу." }
+    ]
+  },
+  "7": {
+    title: "7-сынып • Механикалық қозғалыс, тығыздық және қысым",
+    topics: [
+      { name: "Тығыздық", summary: "ρ = m / V — заттың көлем бірлігіндегі массасы. Таза судың тығыздығы ρ = 1000 кг/м³." },
+      { name: "Қысым", summary: "p = F / S және сұйықтағы гидростатикалық қысым p = ρgh." },
+      { name: "Күш", summary: "Ауырлық күші F = mg, серпімділік күші, үйкеліс күші." },
+      { name: "Архимед күші", summary: "Сұйыққа батырылған денені ығыстырушы күш: Fa = ρgV." },
+      { name: "Жылу құбылыстары", summary: "Ішкі энергия және жылу берілу түрлері." },
+      { name: "Механикалық қозғалыс", summary: "Бірқалыпты қозғалыс жылдамдығы: v = s / t." }
+    ]
+  },
+  "8": {
+    title: "8-сынып • Жылу құбылыстары, Архимед және қысым",
+    topics: [
+      { name: "Тығыздық", summary: "Тұзды және тұщы судың тығыздықтарын салыстыру." },
+      { name: "Қысым", summary: "Паскаль заңы және қатынас ыдыстардағы сұйық деңгейі." },
+      { name: "Күш", summary: "Тепе-теңдік және күштердің әсері." },
+      { name: "Архимед күші", summary: "Жүзу шарты: дененің тығыздығы сұйықтың тығыздығынан кем болса, ол сұйық бетінде жүзеді." },
+      { name: "Жылу құбылыстары", summary: "Меншікті жылу сыйымдылығы: Q = cmΔt. Судың c = 4200 Дж/(кг·°C)." },
+      { name: "Механикалық қозғалыс", summary: "Орташа жылдамдық және жол." }
+    ]
+  },
+  "9": {
+    title: "9-сынып • Кинематика, динамика, энергия, электр және оптика",
+    topics: [
+      { name: "Кинематика", summary: "Қозғалыс теңдеулері, жылдамдық v = s / t, үдеу." },
+      { name: "Динамика", summary: "Ньютон заңдары, F = ma." },
+      { name: "Жұмыс және қуат", summary: "Механикалық жұмыс A = Fs, қуат N = A / t." },
+      { name: "Энергия", summary: "Потенциалдық энергия Ep = mgh, кинетикалық энергия Ek = mv² / 2." },
+      { name: "Электр құбылыстары", summary: "Ток күші I = q / t, Ом заңы U = IR, қуат P = UI." },
+      { name: "Оптика", summary: "Жарықтың шағылуы мен сынуы (су мен ауа шекарасында)." }
+    ]
+  },
+  "10": {
+    title: "10-сынып • Механика, МКТ, термодинамика және электродинамика",
+    topics: [
+      { name: "Механика", summary: "Динамика, сақталу заңдары, импульс және энергия." },
+      { name: "Молекулалық физика", summary: "Идеал газ күйінің теңдеуі, су буының қасиеттері, ылғалдылық." },
+      { name: "Термодинамика", summary: "Термодинамиканың I және II заңдары, жылу мөлшері Q = cmΔt." },
+      { name: "Электродинамика", summary: "Электр өрісі, тұрақты ток заңдары (I = q / t, U = IR, P = UI)." },
+      { name: "Магнит өрісі", summary: "Ампер және Лоренц күштері, электромагниттік индукция." },
+      { name: "Тербелістер мен толқындар", summary: "Гармониялық тербелістер, механикалық және су толқындары." },
+      { name: "Оптика", summary: "Геометриялық және толқындық оптика, дисперсия." },
+      { name: "Атомдық және ядролық физика", summary: "Атом құрылысы, радиоактивті ыдырау." }
+    ]
+  },
+  "11": {
+    title: "11-сынып • Электродинамика, толқындар, оптика және ядролық физика",
+    topics: [
+      { name: "Механика", summary: "Механикалық тепе-теңдік және энергия түрленулері." },
+      { name: "Молекулалық физика", summary: "Қаныққан және қанықпаған бу, суды тұщыту жылулық процестері." },
+      { name: "Термодинамика", summary: "Жылу қозғалтқыштарының ПӘК-і және энтропия." },
+      { name: "Электродинамика", summary: "Электр тізбектері, қуат P = UI, электр сыйымдылығы." },
+      { name: "Магнит өрісі", summary: "Магнит ағыны, Фарадей заңы, өздік индукция." },
+      { name: "Тербелістер мен толқындар", summary: "Электромагниттік тербелістер мен толқындар." },
+      { name: "Оптика", summary: "Интерференция, дифракция, поляризация, фотоэффект." },
+      { name: "Атомдық және ядролық физика", summary: "Байланыс энергиясы, ядролық реакциялар." }
+    ]
+  }
+};
+
+const FORMULAS_DATA = [
+  {
+    name: "Заттың тығыздығы",
+    expr: "ρ = m / V",
+    vars: "ρ — тығыздық, m — масса, V — көлем",
+    units: "[ρ] = кг/м³, [m] = кг, [V] = м³",
+    waterUse: "Таза судың тығыздығы ρ ≈ 1000 кг/м³, ал тұзды теңіз суынікі сәл жоғары.",
+    example: "m = 2 кг судың көлемі V = 0,002 м³ болса, ρ = 2 / 0,002 = 1000 кг/м³."
+  },
+  {
+    name: "Қатты дененің қысымы",
+    expr: "p = F / S",
+    vars: "p — қысым, F — тірекке перпендикуляр күш, S — жанасу ауданы",
+    units: "[p] = Па (Н/м²), [F] = Н, [S] = м²",
+    waterUse: "Су құйылған бөтелкенің табанына түсетін күш пен аудан арқылы қысымды табуға болады.",
+    example: "F = 60 Н күш S = 0,03 м² ауданға әсер етсе, p = 60 / 0,03 = 2000 Па (2 кПа)."
+  },
+  {
+    name: "Гидростатикалық қысым",
+    expr: "p = ρgh",
+    vars: "p — сұйық қысымы, ρ — сұйық тығыздығы, g — еркін түсу үдеуі, h — тереңдік",
+    units: "[p] = Па, [ρ] = кг/м³, [g] = Н/кг (м/с²), [h] = м",
+    waterUse: "Су астына тереңдеген сайын су бағанының қысымы артады.",
+    example: "ρ = 1000 кг/м³, g = 10 Н/кг, h = 2 м тереңдікте: p = 1000 · 10 · 2 = 20 000 Па (20 кПа)."
+  },
+  {
+    name: "Бірқалыпты қозғалыс жылдамдығы",
+    expr: "v = s / t",
+    vars: "v — жылдамдық, s — жүрген жол, t — уақыт",
+    units: "[v] = м/с, [s] = м, [t] = с",
+    waterUse: "Құбырмен аққан судың ағыс жылдамдығын немесе толқынның таралуын есептеу.",
+    example: "Су ағыны t = 10 с-та s = 15 м жол жүрсе, v = 15 / 10 = 1,5 м/с."
+  },
+  {
+    name: "Ньютонның екінші заңы",
+    expr: "F = ma",
+    vars: "F — әсер етуші күш, m — дене массасы, a — үдеу",
+    units: "[F] = Н, [m] = кг, [a] = м/с²",
+    waterUse: "Қозғалтқыш тартқан қайықтың немесе су ағынындағы дененің үдеуін табу.",
+    example: "m = 50 кг қайық a = 2 м/с² үдеумен қозғалса, тең әсерлі күш F = 50 · 2 = 100 Н."
+  },
+  {
+    name: "Механикалық жұмыс",
+    expr: "A = Fs",
+    vars: "A — механикалық жұмыс, F — күш, s — орын ауыстыру",
+    units: "[A] = Дж (Н·м), [F] = Н, [s] = м",
+    waterUse: "Суды көтеру немесе жүкті су бетімен сүйреу кезіндегі жұмыс.",
+    example: "F = 40 Н күшпен s = 5 м қашықтыққа жылжытса, A = 40 · 5 = 200 Дж."
+  },
+  {
+    name: "Механикалық қуат",
+    expr: "N = A / t",
+    vars: "N — қуат, A — жұмыс, t — уақыт",
+    units: "[N] = Вт (Дж/с), [A] = Дж, [t] = с",
+    waterUse: "Су сорғысының (насостың) жұмыс өнімділігін бағалау.",
+    example: "Сорғы t = 4 с-та A = 1200 Дж жұмыс істесе, N = 1200 / 4 = 300 Вт."
+  },
+  {
+    name: "Жылу мөлшері",
+    expr: "Q = cmΔt",
+    vars: "Q — жылу мөлшері, c — меншікті жылу сыйымдылығы, m — масса, Δt — температура өзгерісі",
+    units: "[Q] = Дж, [c] = Дж/(кг·°C), [m] = кг, [Δt] = °C (К)",
+    waterUse: "Суды қыздыруға немесе суытуға кететін жылуды есептеу (судың c = 4200 Дж/(кг·°C)).",
+    example: "m = 2 кг суды Δt = 10 °C-қа жылытса: Q = 4200 · 2 · 10 = 84 000 Дж (84 кДж)."
+  },
+  {
+    name: "Потенциалдық энергия",
+    expr: "Ep = mgh",
+    vars: "Ep — потенциалдық энергия, m — масса, g — еркін түсу үдеуі, h — биіктік",
+    units: "[Ep] = Дж, [m] = кг, [g] = Н/кг, [h] = м",
+    waterUse: "Бөгеттегі немесе биік резервуардағы судың энергиясы.",
+    example: "m = 10 кг су h = 6 м биіктікте тұрса, Ep = 10 · 10 · 6 = 600 Дж."
+  },
+  {
+    name: "Кинетикалық энергия",
+    expr: "Ek = mv² / 2",
+    vars: "Ek — кинетикалық энергия, m — масса, v — жылдамдық",
+    units: "[Ek] = Дж, [m] = кг, [v] = м/с",
+    waterUse: "Ағынды судағы немесе қозғалыстағы дененің энергиясы.",
+    example: "m = 4 кг дене v = 3 м/с жылдамдықпен қозғалса, Ek = 4 · 9 / 2 = 18 Дж."
+  },
+  {
+    name: "Архимед күші",
+    expr: "Fa = ρgV",
+    vars: "Fa — ығыстырушы күш, ρ — сұйық тығыздығы, g — еркін түсу үдеуі, V — батырылған бөлік көлемі",
+    units: "[Fa] = Н, [ρ] = кг/м³, [g] = Н/кг, [V] = м³",
+    waterUse: "Суға батқан денені кері итеретін күшті табу.",
+    example: "Суда (ρ = 1000 кг/м³) көлемі V = 0,005 м³ денеге Fa = 1000 · 10 · 0,005 = 50 Н күш әсер етеді."
+  },
+  {
+    name: "Электр тогының күші",
+    expr: "I = q / t",
+    vars: "I — ток күші, q — өткізгіш қимасы арқылы өткен заряд, t — уақыт",
+    units: "[I] = А (Ампер), [q] = Кл, [t] = с",
+    waterUse: "Суды тұщыту қондырғылары мен электрлік қыздырғыш тізбектеріндегі токты сипаттау.",
+    example: "t = 5 с ішінде q = 15 Кл заряд өтсе, I = 15 / 5 = 3 А."
+  },
+  {
+    name: "Ом заңы (тізбек бөлігі үшін)",
+    expr: "U = IR",
+    vars: "U — кернеу, I — ток күші, R — кедергі",
+    units: "[U] = В (Вольт), [I] = А, [R] = Ом",
+    waterUse: "Электр құрылғыларының кернеуі, тогы және кедергісі арасындағы байланыс.",
+    example: "I = 2 А ток пен R = 6 Ом кедергі кезінде кернеу U = 2 · 6 = 12 В."
+  },
+  {
+    name: "Электр тогының қуаты",
+    expr: "P = UI",
+    vars: "P — электрлік қуат, U — кернеу, I — ток күші",
+    units: "[P] = Вт (Ватт), [U] = В, [I] = А",
+    waterUse: "Электр шәйнегінің немесе сорғы қозғалтқышының қуатын есептеу.",
+    example: "U = 220 В кернеу және I = 5 А ток кезінде қуат P = 220 · 5 = 1100 Вт (1,1 кВт)."
+  }
+];
+
+const INITIAL_QUESTIONS = [
+  // Grade 5
+  { id: "q5_1", grade: "5", diff: "easy", type: "mcq", topic: "Судың үш күйі",
+    prompt: "Суық кезде су қандай күйге ауысады?",
+    options: ["Қатты күйге (мұзға)", "Газ күйге (буға)", "Плазмаға", "Күйін өзгертпейді"],
+    correct: 0, explain: "Температура төмендегенде сұйық су қатып, қатты күйге — мұзға айналады." },
+  { id: "q5_2", grade: "5", diff: "easy", type: "tf", topic: "Су айналымы",
+    prompt: "Тұжырым: Күн сәулесінің жылуынан су бетінен булану жүреді.",
+    options: ["Дұрыс", "Бұрыс"],
+    correct: 0, explain: "Дұрыс. Күн жылуы су молекулаларының қозғалысын арттырып, олардың буға айналуына себеп болады." },
+  { id: "q5_3", grade: "5", diff: "medium", type: "fill", topic: "Өлшем бірліктері",
+    prompt: "Сұйықтың көлемін күнделікті өмірде көбінесе ___ өлшейді.",
+    options: ["литрмен (л)", "килограммен (кг)", "секундпен (с)", "градуспен (°C)"],
+    correct: 0, explain: "Сұйықтардың көлемі литрмен (л) немесе миллилитрмен (мл) өлшенеді." },
+  { id: "q5_4", grade: "5", diff: "medium", type: "calc", topic: "Масса және көлем",
+    prompt: "Әрқайсысы 2 литр су құйылған 3 бөтелкеде барлығы неше литр су бар?",
+    answerNum: 6, tol: 0.1, unit: "л",
+    explain: "Шығарылуы: V = 3 × 2 л = 6 л." },
+  { id: "q5_5", grade: "5", diff: "hard", type: "match", topic: "Қарапайым физикалық құбылыстар",
+    prompt: "Құбылыс пен оның сипаттамасын сәйкестендір:",
+    pairs: [
+      { left: "Балқу", right: "Қатты дененің сұйыққа айналуы" },
+      { left: "Булану", right: "Сұйықтың газ (бу) күйге өтуі" },
+      { left: "Қатаю", right: "Сұйықтың қатты күйге өтуі" }
+    ],
+    explain: "Балқу — қаттыдан сұйыққа, булану — сұйықтан буға, қатаю — сұйықтан қаттыға өту." },
+  { id: "q5_6", grade: "5", diff: "easy", type: "mcq", topic: "Температура",
+    prompt: "Температураны өлшейтін құрал қалай аталады?",
+    options: ["Термометр", "Мензурка", "Таразы", "Секундомер"],
+    correct: 0, explain: "Температураны термометрмен өлшейді." },
+
+  // Grade 6
+  { id: "q6_1", grade: "6", diff: "easy", type: "mcq", topic: "Қарапайым физикалық құбылыстар",
+    prompt: "Мөлдір суға бір тамшы сия тамызғанда бояудың өздігінен таралуы қандай құбылыс?",
+    options: ["Диффузия", "Балқу", "Шағылу", "Магниттелу"],
+    correct: 0, explain: "Бір зат молекулаларының екінші зат молекулаларының арасына өтіп, өздігінен араласуы — диффузия." },
+  { id: "q6_2", grade: "6", diff: "medium", type: "calc", topic: "Масса және көлем",
+    prompt: "Мензуркада 150 мл су бар. Оған батқан тастан кейін деңгей 185 мл-ге көтерілді. Тастың көлемі неше мл?",
+    answerNum: 35, tol: 0.1, unit: "мл",
+    explain: "Шығарылуы: Vтас = 185 мл − 150 мл = 35 мл." },
+  { id: "q6_3", grade: "6", diff: "easy", type: "tf", topic: "Температура",
+    prompt: "Тұжырым: Қалыпты атмосфералық қысымда таза су 100 °C-та қайнайды.",
+    options: ["Дұрыс", "Бұрыс"],
+    correct: 0, explain: "Дұрыс. Қалыпты қысымда таза судың қайнау температурасы 100 °C." },
+  { id: "q6_4", grade: "6", diff: "hard", type: "calc", topic: "Өлшем бірліктері",
+    prompt: "2,5 сағат неше секундқа тең?",
+    answerNum: 9000, tol: 1, unit: "с",
+    explain: "Шығарылуы: 1 сағ = 3600 с болғандықтан, t = 2,5 × 3600 = 9000 с." },
+  { id: "q6_5", grade: "6", diff: "medium", type: "fill", topic: "Судың үш күйі",
+    prompt: "Су буы салқындағанда қайтадан сұйық суға айналу құбылысы ___ деп аталады.",
+    options: ["конденсация", "сублимация", "кебу", "иондалу"],
+    correct: 0, explain: "Газ (бу) күйден сұйық күйге өту — конденсация." },
+  { id: "q6_6", grade: "6", diff: "hard", type: "match", topic: "Су айналымы",
+    prompt: "Табиғаттағы су айналымы кезеңдерін сәйкестендір:",
+    pairs: [
+      { left: "Булану", right: "Судың буға айналып жоғары көтерілуі" },
+      { left: "Конденсация", right: "Будан ұсақ тамшылар мен бұлт түзілуі" },
+      { left: "Жауын-шашын", right: "Тамшылардың жерге немесе теңізге түсуі" }
+    ],
+    explain: "Булану, конденсация және жауын-шашын — су айналымының негізгі буындары." },
+
+  // Grade 7
+  { id: "q7_1", grade: "7", diff: "easy", type: "mcq", topic: "Тығыздық",
+    prompt: "Таза судың тығыздығы қандай?",
+    options: ["1000 кг/м³", "800 кг/м³", "100 кг/м³", "2700 кг/м³"],
+    correct: 0, explain: "Таза судың тығыздығы ρ = 1000 кг/м³." },
+  { id: "q7_2", grade: "7", diff: "medium", type: "calc", topic: "Қысым",
+    prompt: "Тереңдігі h = 3 м су қабатының түсіретін гидростатикалық қысымын тап (Па). (ρ = 1000 кг/м³, g = 10 Н/кг)",
+    answerNum: 30000, tol: 10, unit: "Па",
+    explain: "Шығарылуы: p = ρgh = 1000 × 10 × 3 = 30 000 Па." },
+  { id: "q7_3", grade: "7", diff: "easy", type: "match", topic: "Тығыздық",
+    prompt: "Физикалық шама мен оның формуласын сәйкестендір:",
+    pairs: [
+      { left: "Тығыздық (ρ)", right: "m / V" },
+      { left: "Қысым (p)", right: "F / S" },
+      { left: "Жылдамдық (v)", right: "s / t" }
+    ],
+    explain: "ρ = m/V, p = F/S, v = s/t." },
+  { id: "q7_4", grade: "7", diff: "medium", type: "calc", topic: "Архимед күші",
+    prompt: "Суға көлемі V = 0,004 м³ дене толық батырылды. Архимед күшін тап (Н). (ρ = 1000 кг/м³, g = 10 Н/кг)",
+    answerNum: 40, tol: 0.5, unit: "Н",
+    explain: "Шығарылуы: Fa = ρgV = 1000 × 10 × 0,004 = 40 Н." },
+  { id: "q7_5", grade: "7", diff: "hard", type: "calc", topic: "Тығыздық",
+    prompt: "Массасы m = 3 кг судың көлемін тап (м³). (ρ = 1000 кг/м³)",
+    answerNum: 0.003, tol: 0.0005, unit: "м³",
+    explain: "Шығарылуы: V = m / ρ = 3 / 1000 = 0,003 м³." },
+  { id: "q7_6", grade: "7", diff: "easy", type: "tf", topic: "Механикалық қозғалыс",
+    prompt: "Тұжырым: Егер дене 4 с-та 20 м жол жүрсе, оның жылдамдығы 5 м/с.",
+    options: ["Дұрыс", "Бұрыс"],
+    correct: 0, explain: "Дұрыс. v = s / t = 20 / 4 = 5 м/с." },
+
+  // Grade 8
+  { id: "q8_1", grade: "8", diff: "easy", type: "mcq", topic: "Жылу құбылыстары",
+    prompt: "Судың меншікті жылу сыйымдылығы қаншаға тең?",
+    options: ["4200 Дж/(кг·°C)", "920 Дж/(кг·°C)", "460 Дж/(кг·°C)", "1000 Дж/(кг·°C)"],
+    correct: 0, explain: "Судың меншікті жылу сыйымдылығы c = 4200 Дж/(кг·°C) — ең үлкендердің бірі, сондықтан су баяу қызады әрі баяу суиды." },
+  { id: "q8_2", grade: "8", diff: "medium", type: "calc", topic: "Жылу құбылыстары",
+    prompt: "Массасы m = 1 кг суды Δt = 5 °C-қа қыздыру үшін қанша жылу мөлшері қажет (Дж)? (c = 4200 Дж/(кг·°C))",
+    answerNum: 21000, tol: 10, unit: "Дж",
+    explain: "Шығарылуы: Q = cmΔt = 4200 × 1 × 5 = 21 000 Дж." },
+  { id: "q8_3", grade: "8", diff: "hard", type: "calc", topic: "Архимед күші",
+    prompt: "Көлемі V = 0,02 м³ бөрене су бетінде жүзіп жүр. Оған әсер ететін ең үлкен Архимед күші неше Н? (ρ = 1000 кг/м³, g = 10 Н/кг)",
+    answerNum: 200, tol: 1, unit: "Н",
+    explain: "Шығарылуы: Fa,max = ρgV = 1000 × 10 × 0,02 = 200 Н." },
+  { id: "q8_4", grade: "8", diff: "medium", type: "fill", topic: "Қысым",
+    prompt: "Сұйыққа немесе газға түсірілген қысым барлық бағытта өзгеріссіз беріледі — бұл ___ заңы.",
+    options: ["Паскаль", "Ом", "Гук", "Джоуль — Ленц"],
+    correct: 0, explain: "Бұл — Паскаль заңы." },
+  { id: "q8_5", grade: "8", diff: "easy", type: "tf", topic: "Күш",
+    prompt: "Тұжырым: Дененің тығыздығы сұйықтың тығыздығынан аз болса, ол сұйық бетіне қалқып шығады.",
+    options: ["Дұрыс", "Бұрыс"],
+    correct: 0, explain: "Дұрыс. Дене тығыздығы сұйық тығыздығынан кем болғанда Архимед күші ауырлық күшінен басым түседі." },
+  { id: "q8_6", grade: "8", diff: "hard", type: "match", topic: "Жылу құбылыстары",
+    prompt: "Шамалар мен өлшем бірліктерін сәйкестендір:",
+    pairs: [
+      { left: "Жылу мөлшері (Q)", right: "Дж (Джоуль)" },
+      { left: "Қысым (p)", right: "Па (Паскаль)" },
+      { left: "Күш (F)", right: "Н (Ньютон)" }
+    ],
+    explain: "ХБЖ-да Q — Дж-мен, p — Па-мен, F — Н-мен өлшенеді." },
+
+  // Grade 9
+  { id: "q9_1", grade: "9", diff: "easy", type: "mcq", topic: "Динамика",
+    prompt: "Ньютонның екінші заңының формуласы қандай?",
+    options: ["F = ma", "A = Fs", "N = A/t", "U = IR"],
+    correct: 0, explain: "Ньютонның екінші заңы бойынша F = ma." },
+  { id: "q9_2", grade: "9", diff: "medium", type: "calc", topic: "Жұмыс және қуат",
+    prompt: "Тұрақты F = 25 Н күш әсерінен дене s = 8 м орын ауыстырды. Істелген жұмысты тап (Дж).",
+    answerNum: 200, tol: 0.5, unit: "Дж",
+    explain: "Шығарылуы: A = F · s = 25 × 8 = 200 Дж." },
+  { id: "q9_3", grade: "9", diff: "medium", type: "calc", topic: "Электр құбылыстары",
+    prompt: "Кедергісі R = 12 Ом өткізгіште ток күші I = 2,5 А. Кернеуді тап (В).",
+    answerNum: 30, tol: 0.2, unit: "В",
+    explain: "Шығарылуы: U = I · R = 2,5 × 12 = 30 В." },
+  { id: "q9_4", grade: "9", diff: "hard", type: "calc", topic: "Энергия",
+    prompt: "Массасы m = 2 кг доп v = 5 м/с жылдамдықпен ұшып барады. Кинетикалық энергиясын тап (Дж).",
+    answerNum: 25, tol: 0.2, unit: "Дж",
+    explain: "Шығарылуы: Ek = (m · v²) / 2 = (2 × 25) / 2 = 25 Дж." },
+  { id: "q9_5", grade: "9", diff: "easy", type: "tf", topic: "Электр құбылыстары",
+    prompt: "Тұжырым: Электр тогының қуаты P = UI формуласымен анықталады.",
+    options: ["Дұрыс", "Бұрыс"],
+    correct: 0, explain: "Дұрыс. Ток қуаты кернеу мен ток күшінің көбейтіндісіне тең: P = UI." },
+  { id: "q9_6", grade: "9", diff: "hard", type: "match", topic: "Жұмыс және қуат",
+    prompt: "Формулаларды атауымен сәйкестендір:",
+    pairs: [
+      { left: "A = Fs", right: "Механикалық жұмыс" },
+      { left: "N = A/t", right: "Механикалық қуат" },
+      { left: "Ep = mgh", right: "Потенциалдық энергия" }
+    ],
+    explain: "A = Fs — жұмыс, N = A/t — қуат, Ep = mgh — потенциалдық энергия." },
+
+  // Grade 10
+  { id: "q10_1", grade: "10", diff: "easy", type: "mcq", topic: "Электродинамика",
+    prompt: "Ток күшінің анықтамасына сәйкес формуланы көрсет:",
+    options: ["I = q / t", "p = ρgh", "Ek = mv²/2", "Fa = ρgV"],
+    correct: 0, explain: "Ток күші уақыт бірлігінде өткізгіштің көлденең қимасы арқылы тасымалданатын зарядқа тең: I = q / t." },
+  { id: "q10_2", grade: "10", diff: "medium", type: "calc", topic: "Термодинамика",
+    prompt: "Массасы m = 0,5 кг судың температурасы 20 °C-тан 40 °C-қа артты. Жылу мөлшерін тап (кДж). (c = 4,2 кДж/(кг·°C))",
+    answerNum: 42, tol: 0.5, unit: "кДж",
+    explain: "Шығарылуы: Q = cmΔt = 4,2 × 0,5 × (40 − 20) = 42 кДж." },
+  { id: "q10_3", grade: "10", diff: "hard", type: "calc", topic: "Механика",
+    prompt: "Массасы m = 3 кг дене h = 10 м биіктіктен еркін түскенде, жерге тиер мезеттегі кинетикалық энергиясы неше Дж болады? (g = 10 м/с²)",
+    answerNum: 300, tol: 2, unit: "Дж",
+    explain: "Шығарылуы: Энергия сақталу заңы бойынша Ek = Ep = mgh = 3 × 10 × 10 = 300 Дж." },
+  { id: "q10_4", grade: "10", diff: "medium", type: "fill", topic: "Тербелістер мен толқындар",
+    prompt: "Су бетіндегі механикалық толқын таралғанда орта бөлшектері тербеледі, бірақ зат ___ тасымалданбайды.",
+    options: ["бірге тасымалданбайды (энергия тасымалданады)", "жылдамдықсыз қалады", "тығыздығын жояды", "массасын жояды"],
+    correct: 0, explain: "Толқын кезінде энергия тасымалданады, ал орта бөлшектері тепе-теңдік күйі маңында тербеледі." },
+  { id: "q10_5", grade: "10", diff: "easy", type: "tf", topic: "Магнит өрісі",
+    prompt: "Тұжырым: Қозғалыстағы электр зарядтарының айналасында магнит өрісі пайда болады.",
+    options: ["Дұрыс", "Бұрыс"],
+    correct: 0, explain: "Дұрыс. Тогы бар өткізгіш пен қозғалатын зарядтар магнит өрісін тудырады." },
+  { id: "q10_6", grade: "10", diff: "hard", type: "match", topic: "Электродинамика",
+    prompt: "Шамалар мен формулаларын сәйкестендір:",
+    pairs: [
+      { left: "Ток күші (I)", right: "q / t" },
+      { left: "Кернеу (U)", right: "I · R" },
+      { left: "Қуат (P)", right: "U · I" }
+    ],
+    explain: "I = q/t, U = IR, P = UI." },
+
+  // Grade 11
+  { id: "q11_1", grade: "11", diff: "medium", type: "calc", topic: "Электродинамика",
+    prompt: "Кернеуі U = 220 В желіге қосылған су қыздырғышта ток күші I = 4 А. Қыздырғыштың қуатын тап (Вт).",
+    answerNum: 880, tol: 2, unit: "Вт",
+    explain: "Шығарылуы: P = U · I = 220 × 4 = 880 Вт." },
+  { id: "q11_2", grade: "11", diff: "easy", type: "mcq", topic: "Оптика",
+    prompt: "Жарық сәулесі ауадан (n₁ ≈ 1) суға (n₂ ≈ 1,33) өткенде не болады?",
+    options: ["Жылдамдығы кемиді және перпендикулярға қарай сынады", "Жылдамдығы артады", "Сынбай түзу сызықпен өтеді", "Толқын ұзындығы шексіз артады"],
+    correct: 0, explain: "Оптикалық тығыздығы үлкен ортаға (суға) өткенде жарық жылдамдығы кемиді (v = c/n) және сәуле нормальға қарай сынады." },
+  { id: "q11_3", grade: "11", diff: "hard", type: "calc", topic: "Электродинамика",
+    prompt: "Қуаты P = 1500 Вт қондырғы t = 20 с жұмыс істегенде қанша энергия тұтынады (Дж)?",
+    answerNum: 30000, tol: 10, unit: "Дж",
+    explain: "Шығарылуы: A = P · t = 1500 × 20 = 30 000 Дж." },
+  { id: "q11_4", grade: "11", diff: "medium", type: "tf", topic: "Атомдық және ядролық физика",
+    prompt: "Тұжырым: Радиоактивті ыдырау кезінде атом ядросының құрамы өзгереді.",
+    options: ["Дұрыс", "Бұрыс"],
+    correct: 0, explain: "Дұрыс. Альфа- немесе бета-ыдырау кезінде ядродағы протон мен нейтрон саны өзгеріп, жаңа элемент түзілуі мүмкін." },
+  { id: "q11_5", grade: "11", diff: "hard", type: "mcq", topic: "Тербелістер мен толқындар",
+    prompt: "Электромагниттік толқындар қандай ортада тарала алады?",
+    options: ["Вакуумда да, заттық ортада да", "Тек металда", "Тек суда", "Тек газда"],
+    correct: 0, explain: "Электромагниттік толқындарға серпімді орта қажет емес, олар вакуумда c ≈ 3·10⁸ м/с жылдамдықпен таралады." },
+  { id: "q11_6", grade: "11", diff: "medium", type: "fill", topic: "Оптика",
+    prompt: "Жарықтың толқын ұзындығына байланысты сыну көрсеткішінің тәуелділігі ___ деп аталады.",
+    options: ["дисперсия", "поляризация", "дифракция", "резонанс"],
+    correct: 0, explain: "Жарық дисперсиясы — заттың сыну көрсеткішінің жарық толқын ұзындығына тәуелділігі." }
+];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        profile: parsed.profile || { name: "Оқушы", city: "Ақтау қаласы", grade: "7", level: "easy" },
+        points: typeof parsed.points === "number" ? parsed.points : 0,
+        weeklyPoints: typeof parsed.weeklyPoints === "number" ? parsed.weeklyPoints : 0,
+        solvedCount: typeof parsed.solvedCount === "number" ? parsed.solvedCount : 0,
+        dailyDone: Boolean(parsed.dailyDone),
+        aktauDone: Boolean(parsed.aktauDone),
+        seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : [],
+        challenges: Array.isArray(parsed.challenges) && parsed.challenges.length ? parsed.challenges : DEFAULT_CHALLENGES,
+        questions: Array.isArray(parsed.questions) && parsed.questions.length ? parsed.questions : INITIAL_QUESTIONS,
+        leaderboard: Array.isArray(parsed.leaderboard) && parsed.leaderboard.length ? parsed.leaderboard : INITIAL_LEADERBOARD,
+        qrUrl: parsed.qrUrl || "https://aquaphysics.kz/?source=bottle_aktau",
+        qrLabel: parsed.qrLabel || "Сканерле • Физиканы сумен бірге үйрен!"
+      };
+    }
+  } catch (e) {}
+  return {
+    profile: { name: "Оқушы", city: "Ақтау қаласы", grade: "7", level: "easy" },
+    points: 0,
+    weeklyPoints: 0,
+    solvedCount: 0,
+    dailyDone: false,
+    aktauDone: false,
+    seenIds: [],
+    challenges: JSON.parse(JSON.stringify(DEFAULT_CHALLENGES)),
+    questions: JSON.parse(JSON.stringify(INITIAL_QUESTIONS)),
+    leaderboard: JSON.parse(JSON.stringify(INITIAL_LEADERBOARD)),
+    qrUrl: "https://aquaphysics.kz/?source=bottle_aktau",
+    qrLabel: "Сканерле • Физиканы сумен бірге үйрен!"
+  };
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  syncAllUI();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastBox");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+/* =========================================================================
+   2. LEVEL & POINTS SYSTEM
+   ========================================================================= */
+function getLevelInfo(pts) {
+  if (pts < 50) {
+    return { name: "Тамшы", min: 0, max: 50, nextText: `«Толқын» деңгейіне: ${50 - pts} ұпай` };
+  }
+  if (pts < 150) {
+    return { name: "Толқын", min: 50, max: 150, nextText: `«Зерттеуші» деңгейіне: ${150 - pts} ұпай` };
+  }
+  if (pts < 300) {
+    return { name: "Зерттеуші", min: 150, max: 300, nextText: `«Aqua Champion» деңгейіне: ${300 - pts} ұпай` };
+  }
+  return { name: "Aqua Champion", min: 300, max: 500, nextText: "Ең жоғарғы деңгейге жеттің!" };
+}
+
+function addPoints(delta, reason) {
+  state.points = Math.max(0, state.points + delta);
+  state.weeklyPoints = Math.max(0, state.weeklyPoints + delta);
+  saveState();
+  if (delta > 0) {
+    showToast(`+${delta} ұпай! ${reason || ""}`);
+  }
+}
+
+/* =========================================================================
+   3. NAVIGATION & UI SYNC
+   ========================================================================= */
+function navigateTo(tabName) {
+  document.querySelectorAll(".section-view").forEach(v => v.classList.remove("active"));
+  const target = document.getElementById("view-" + tabName);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tabName);
+  });
+
+  if (tabName === "practice" && !currentQuestion) {
+    loadNextQuestion();
+  } else if (tabName === "formulas") {
+    renderFormulas();
+  } else if (tabName === "challenges") {
+    renderChallenges();
+  } else if (tabName === "leaderboard") {
+    renderLeaderboard();
+  } else if (tabName === "qr") {
+    updateQrGenerator();
+  } else if (tabName === "curriculum") {
+    renderCurriculum();
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function syncAllUI() {
+  const lvl = getLevelInfo(state.points);
+  const pct = Math.min(100, Math.max(6, Math.round(((state.points - lvl.min) / (lvl.max - lvl.min)) * 100)));
+
+  document.getElementById("navUserName").textContent = state.profile.name || "Оқушы";
+  document.getElementById("navUserPoints").textContent = `${state.points} ұпай`;
+
+  document.getElementById("heroProfileSummary").textContent =
+    `${state.profile.name || "Оқушы"} • ${state.profile.grade}-сынып • ${lvl.name}`;
+  document.getElementById("heroPointsDisplay").textContent = `${state.points} ұпай`;
+
+  document.getElementById("homeLevelName").textContent = lvl.name;
+  document.getElementById("homeLevelBar").style.width = `${pct}%`;
+  document.getElementById("homeLevelNext").textContent = lvl.nextText;
+  document.getElementById("homeSolvedCount").textContent = state.solvedCount;
+
+  const joinedCount = state.challenges.filter(c => c.joined).length;
+  document.getElementById("homeChallengesCount").textContent = `${joinedCount} / ${state.challenges.length}`;
+
+  if (state.dailyDone) {
+    document.getElementById("dailyStatusPill").textContent = "Орындалды ✓";
+    document.getElementById("dailyStatusPill").className = "pill pill-easy";
+  }
+
+  document.getElementById("profName").value = state.profile.name || "";
+  document.getElementById("profCity").value = state.profile.city || "Ақтау қаласы";
+  document.getElementById("profGrade").value = state.profile.grade || "7";
+  document.getElementById("profLevel").value = state.profile.level || "easy";
+  document.getElementById("profBadgeTitle").textContent = lvl.name;
+  document.getElementById("profTotalPoints").textContent = `${state.points} ұпай`;
+  document.getElementById("profLevelBar").style.width = `${pct}%`;
+
+  const achEl = document.getElementById("profAchievementsList");
+  const badges = [];
+  if (state.solvedCount >= 1) badges.push("💧 Алғашқы тамшы");
+  if (state.solvedCount >= 5) badges.push("🌊 5 есеп шебері");
+  if (state.points >= 50) badges.push("⚡ Толқын иегері");
+  if (state.points >= 150) badges.push("🔬 Зерттеуші");
+  if (joinedCount >= 1) badges.push("🏆 Акция қатысушысы");
+  achEl.innerHTML = badges.length
+    ? badges.map(b => `<span class="pill pill-easy">${b}</span>`).join("")
+    : `<span style="font-size:0.84rem; color:var(--text-muted);">Тапсырма орындап, алғашқы төсбелгіңді ал!</span>`;
+
+  if (document.getElementById("adminDashboard").style.display !== "none") {
+    renderAdminDashboard();
+  }
+}
+
+/* =========================================================================
+   4. PROFILE & DAILY CHALLENGE
+   ========================================================================= */
+function saveProfile() {
+  const name = document.getElementById("profName").value.trim() || "Оқушы";
+  const city = document.getElementById("profCity").value.trim() || "Ақтау қаласы";
+  const grade = document.getElementById("profGrade").value;
+  const level = document.getElementById("profLevel").value;
+
+  state.profile = { name, city, grade, level };
+  saveState();
+  showToast("Профиль сәтті сақталды!");
+}
+
+function submitDailyChallenge() {
+  if (state.dailyDone) {
+    showToast("Күнделікті тапсырма бүгін орындалған!");
+    return;
+  }
+  const val = parseFloat(document.getElementById("dailyAnswerInput").value);
+  const fb = document.getElementById("dailyFeedback");
+  if (isNaN(val)) {
+    fb.innerHTML = `<span style="color:var(--danger); font-weight:700;">Сандық мәнін жаз (мысалы: 50000).</span>`;
+    return;
+  }
+  if (Math.abs(val - 50000) <= 50) {
+    state.dailyDone = true;
+    state.solvedCount += 1;
+    addPoints(15, "Күнделікті есеп дұрыс!");
+    fb.innerHTML = `<div class="feedback-box ok"><b>Дұрыс!</b> Шығарылуы: p = ρgh = 1000 × 10 × 5 = 50 000 Па.</div>`;
+  } else {
+    fb.innerHTML = `<div class="feedback-box err"><b>Қате.</b> Шығарылуы: p = ρgh = 1000 × 10 × 5 = 50 000 Па.</div>`;
+  }
+}
+
+/* =========================================================================
+   5. CURRICULUM (5–11 GRADES)
+   ========================================================================= */
+let activeCurrGrade = "7";
+
+function renderCurriculum() {
+  const grades = ["5", "6", "7", "8", "9", "10", "11"];
+  const chipsEl = document.getElementById("curriculumGradeChips");
+  chipsEl.innerHTML = grades.map(g =>
+    `<button class="chip ${g === activeCurrGrade ? "active" : ""}" onclick="selectCurrGrade('${g}')">${g}-сынып</button>`
+  ).join("");
+
+  const data = CURRICULUM_DATA[activeCurrGrade];
+  const cont = document.getElementById("curriculumContent");
+  cont.innerHTML = `
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="color:var(--sea-dark);">${data.title}</h3>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">Тақырыптар саны: ${data.topics.length}</p>
+    </div>
+    <div class="grid-3">
+      ${data.topics.map(t => `
+        <div class="card">
+          <span class="pill" style="margin-bottom:8px;">${activeCurrGrade}-сынып</span>
+          <h4 style="color:var(--sea-dark); margin-bottom:8px;">${t.name}</h4>
+          <p style="font-size:0.9rem; color:var(--text-main); margin-bottom:14px;">${t.summary}</p>
+          <button class="btn-outline" onclick="jumpToPractice('${activeCurrGrade}', '${t.name}')">Тапсырма орындау →</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function selectCurrGrade(g) {
+  activeCurrGrade = g;
+  renderCurriculum();
+}
+
+function jumpToPractice(grade, topicName) {
+  document.getElementById("filterGrade").value = grade;
+  navigateTo("practice");
+  loadNextQuestion(topicName);
+}
+
+/* =========================================================================
+   6. PRACTICE TASKS ENGINE
+   ========================================================================= */
+let currentQuestion = null;
+
+function onFilterChange() {
+  loadNextQuestion();
+}
+
+function resetSeenQuestions() {
+  state.seenIds = [];
+  saveState();
+  showToast("Сұрақтар айналымы жаңартылды!");
+  loadNextQuestion();
+}
+
+function loadNextQuestion(preferredTopic = null) {
+  const gVal = document.getElementById("filterGrade").value;
+  const dVal = document.getElementById("filterDiff").value;
+  const tVal = document.getElementById("filterType").value;
+
+  let pool = state.questions.filter(q => {
+    if (gVal !== "all" && q.grade !== gVal) return false;
+    if (dVal !== "all" && q.diff !== dVal) return false;
+    if (tVal !== "all" && q.type !== tVal) return false;
+    return true;
+  });
+
+  if (preferredTopic) {
+    const topicMatches = pool.filter(q => q.topic.toLowerCase().includes(preferredTopic.toLowerCase()));
+    if (topicMatches.length) pool = topicMatches;
+  }
+
+  if (!pool.length) {
+    pool = state.questions;
+  }
+
+  let unseen = pool.filter(q => !state.seenIds.includes(q.id));
+  if (!unseen.length) {
+    state.seenIds = state.seenIds.filter(id => !pool.some(p => p.id === id));
+    unseen = pool;
+  }
+
+  currentQuestion = unseen[Math.floor(Math.random() * unseen.length)];
+  state.seenIds.push(currentQuestion.id);
+  saveState();
+  renderQuestionCard(currentQuestion);
+}
+
+function getDiffBadge(diff) {
+  if (diff === "easy") return `<span class="pill pill-easy">Жеңіл • +10 ұпай</span>`;
+  if (diff === "medium") return `<span class="pill pill-medium">Орташа • +10 ұпай</span>`;
+  return `<span class="pill pill-hard">Күрделі • +20 ұпай</span>`;
+}
+
+function getTypeLabel(type) {
+  const map = {
+    mcq: "4 нұсқалы тест",
+    calc: "Есеп шығару",
+    match: "Формуланы сәйкестендіру",
+    fill: "Бос орынды толтыру",
+    tf: "Дұрыс / Бұрыс"
+  };
+  return map[type] || type;
+}
+
+function renderQuestionCard(q) {
+  const area = document.getElementById("questionArea");
+  let bodyHtml = "";
+
+  if (q.type === "mcq" || q.type === "fill" || q.type === "tf") {
+    bodyHtml = `
+      <div style="margin-top:12px;">
+        ${q.options.map((opt, idx) => `
+          <button class="option-btn" id="optBtn_${idx}" onclick="checkChoiceAnswer(${idx})">${opt}</button>
+        `).join("")}
+      </div>
+    `;
+  } else if (q.type === "calc") {
+    bodyHtml = `
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input type="number" step="any" id="calcInput" placeholder="Жауабын енгіз..." style="max-width:240px;">
+        <span style="font-weight:700; color:var(--sea-dark);">${q.unit || ""}</span>
+        <button class="btn-primary" id="calcSubmitBtn" onclick="checkCalcAnswer()">Жауапты тексеру</button>
+      </div>
+    `;
+  } else if (q.type === "match") {
+    const shuffledRights = q.pairs.map(p => p.right).sort(() => Math.random() - 0.5);
+    bodyHtml = `
+      <div style="margin-top:14px;">
+        ${q.pairs.map((p, idx) => `
+          <div class="match-row">
+            <div style="font-weight:700; color:var(--sea-dark);">${p.left}</div>
+            <div style="text-align:center; color:var(--aqua-2); font-weight:800;">↔</div>
+            <select id="matchSel_${idx}">
+              <option value="">-- Сәйкес нұсқаны таңда --</option>
+              ${shuffledRights.map(r => `<option value="${r.replace(/"/g, "&quot;")}">${r}</option>`).join("")}
+            </select>
+          </div>
+        `).join("")}
+        <button class="btn-primary" style="margin-top:8px;" id="matchSubmitBtn" onclick="checkMatchAnswer()">Сәйкестікті тексеру</button>
+      </div>
+    `;
+  }
+
+  area.innerHTML = `
+    <div class="question-card">
+      <div class="card-header-row">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="pill">${q.grade}-сынып</span>
+          <span class="pill">${q.topic}</span>
+          <span class="pill">${getTypeLabel(q.type)}</span>
+          ${getDiffBadge(q.diff)}
+        </div>
+        <button class="btn-outline" onclick="loadNextQuestion()">Келесі тапсырма →</button>
+      </div>
+      <h3 style="font-size:1.15rem; color:var(--text-main); margin-top:6px;">${q.prompt}</h3>
+      ${bodyHtml}
+      <div id="questionFeedback"></div>
+    </div>
+  `;
+}
+
+function finalizeQuestion(isCorrect) {
+  const q = currentQuestion;
+  const pts = isCorrect ? (q.diff === "hard" ? 20 : 10) : 0;
+  if (isCorrect) {
+    state.solvedCount += 1;
+    addPoints(pts, `${q.topic} тапсырмасы`);
+  }
+  const fb = document.getElementById("questionFeedback");
+  fb.innerHTML = `
+    <div class="feedback-box ${isCorrect ? "ok" : "err"}">
+      <div style="font-weight:800; font-size:1.02rem; margin-bottom:6px;">
+        ${isCorrect ? `✅ Дұрыс жауап! (+${pts} ұпай)` : "❌ Қате жауап. Түсіндірмені қара:"}
+      </div>
+      <div style="font-size:0.93rem;">${q.explain}</div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="loadNextQuestion()">Келесі сұрақ →</button>
+    </div>
+  `;
+}
+
+function checkChoiceAnswer(idx) {
+  const q = currentQuestion;
+  const buttons = q.options.map((_, i) => document.getElementById("optBtn_" + i));
+  buttons.forEach(b => b.disabled = true);
+
+  const isCorrect = idx === q.correct;
+  buttons[q.correct].classList.add("correct");
+  if (!isCorrect) {
+    buttons[idx].classList.add("wrong");
+  }
+  finalizeQuestion(isCorrect);
+}
+
+function checkCalcAnswer() {
+  const q = currentQuestion;
+  const inp = document.getElementById("calcInput");
+  const btn = document.getElementById("calcSubmitBtn");
+  const userVal = parseFloat(inp.value);
+  if (isNaN(userVal)) {
+    showToast("Алдымен сандық жауапты жаз!");
+    return;
+  }
+  inp.disabled = true;
+  btn.disabled = true;
+  const tol = typeof q.tol === "number" ? q.tol : 0.1;
+  const isCorrect = Math.abs(userVal - q.answerNum) <= tol;
+  finalizeQuestion(isCorrect);
+}
+
+function checkMatchAnswer() {
+  const q = currentQuestion;
+  let allCorrect = true;
+  q.pairs.forEach((p, idx) => {
+    const sel = document.getElementById("matchSel_" + idx);
+    sel.disabled = true;
+    if (sel.value !== p.right) {
+      allCorrect = false;
+      sel.style.borderColor = "var(--danger)";
+      sel.style.background = "#fff1f2";
+    } else {
+      sel.style.borderColor = "var(--success)";
+      sel.style.background = "#ecfdf5";
+    }
+  });
+  document.getElementById("matchSubmitBtn").disabled = true;
+  finalizeQuestion(allCorrect);
+}
+
+/* =========================================================================
+   7. FORMULAS REFERENCE
+   ========================================================================= */
+function renderFormulas() {
+  const query = (document.getElementById("formulaSearch")?.value || "").toLowerCase().trim();
+  const filtered = FORMULAS_DATA.filter(f =>
+    !query ||
+    f.name.toLowerCase().includes(query) ||
+    f.expr.toLowerCase().includes(query) ||
+    f.vars.toLowerCase().includes(query) ||
+    f.waterUse.toLowerCase().includes(query)
+  );
+
+  const grid = document.getElementById("formulasGrid");
+  grid.innerHTML = filtered.map(f => `
+    <div class="card">
+      <div class="card-header-row">
+        <h3 style="color:var(--sea-dark); font-size:1.1rem;">${f.name}</h3>
+        <span class="pill">${f.units}</span>
+      </div>
+      <div class="formula-expr">${f.expr}</div>
+      <p style="font-size:0.9rem; margin-bottom:6px;"><b>Шамалар:</b> ${f.vars}</p>
+      <p style="font-size:0.9rem; margin-bottom:8px; color:var(--text-main);"><b>Су мысалында:</b> ${f.waterUse}</p>
+      <div style="background:#f0faff; padding:10px 12px; border-radius:12px; font-size:0.88rem; color:var(--sea-dark);">
+        <b>Шығарылған есеп:</b> ${f.example}
+      </div>
+    </div>
+  `).join("");
+}
+
+/* =========================================================================
+   8. ENT (ҰБТ) PREPARATION
+   ========================================================================= */
+let entState = {
+  questions: [],
+  index: 0,
+  answers: [],
+  timerInterval: null,
+  secondsLeft: 0,
+  mode: "topic"
+};
+
+function startEntTest() {
+  clearInterval(entState.timerInterval);
+  const mode = document.getElementById("entMode").value;
+  const topic = document.getElementById("entTopic").value;
+
+  let pool = state.questions.filter(q => (q.grade === "10" || q.grade === "11") && Array.isArray(q.options));
+  if (topic !== "all") {
+    const matched = pool.filter(q => q.topic.toLowerCase().includes(topic.toLowerCase().split(" ")[0]));
+    if (matched.length >= 2) pool = matched;
+  }
+  if (!pool.length) {
+    pool = state.questions.filter(q => Array.isArray(q.options));
+  }
+
+  const count = mode === "topic" ? Math.min(8, pool.length) : Math.min(10, pool.length);
+  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+
+  entState = {
+    questions: shuffled,
+    index: 0,
+    answers: new Array(shuffled.length).fill(null),
+    timerInterval: null,
+    secondsLeft: mode === "timed" ? 15 * 60 : 0,
+    mode
+  };
+
+  document.getElementById("entAnalysisArea").innerHTML = "";
+  renderEntQuestion();
+
+  if (mode === "timed") {
+    entState.timerInterval = setInterval(() => {
+      entState.secondsLeft -= 1;
+      const tEl = document.getElementById("entTimerDisplay");
+      if (tEl) {
+        const m = Math.floor(entState.secondsLeft / 60);
+        const s = entState.secondsLeft % 60;
+        tEl.textContent = `⏱ ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      if (entState.secondsLeft <= 0) {
+        clearInterval(entState.timerInterval);
+        finishEntTest();
+      }
+    }, 1000);
+  }
+}
+
+function renderEntQuestion() {
+  const q = entState.questions[entState.index];
+  const area = document.getElementById("entRunnerArea");
+  if (!q) return;
+
+  area.innerHTML = `
+    <div class="question-card" style="margin-top:16px;">
+      <div class="card-header-row">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="pill">ҰБТ • ${q.grade}-сынып</span>
+          <span class="pill">${q.topic}</span>
+          <span class="pill">Сұрақ ${entState.index + 1} / ${entState.questions.length}</span>
+        </div>
+        ${entState.mode === "timed" ? `<span class="pill pill-hard" id="entTimerDisplay">⏱ 15:00</span>` : ""}
+      </div>
+      <h3 style="font-size:1.12rem; margin-top:8px;">${q.prompt}</h3>
+      <div style="margin-top:12px;">
+        ${q.options.map((opt, idx) => `
+          <button class="option-btn ${entState.answers[entState.index] === idx ? "selected" : ""}" onclick="selectEntOption(${idx})">${opt}</button>
+        `).join("")}
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn-outline" ${entState.index === 0 ? "disabled" : ""} onclick="moveEnt(-1)">← Алдыңғы</button>
+        <div style="display:flex; gap:10px;">
+          ${entState.index < entState.questions.length - 1
+            ? `<button class="btn-primary" onclick="moveEnt(1)">Келесі →</button>`
+            : `<button class="btn-primary" onclick="finishEntTest()">Тестті аяқтау және талдау</button>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectEntOption(idx) {
+  entState.answers[entState.index] = idx;
+  renderEntQuestion();
+}
+
+function moveEnt(delta) {
+  const next = entState.index + delta;
+  if (next >= 0 && next < entState.questions.length) {
+    entState.index = next;
+    renderEntQuestion();
+  }
+}
+
+function finishEntTest() {
+  clearInterval(entState.timerInterval);
+  let correctCount = 0;
+  const byTopic = {};
+  const mistakes = [];
+
+  entState.questions.forEach((q, i) => {
+    const ans = entState.answers[i];
+    const ok = ans === q.correct;
+    if (ok) correctCount += 1;
+    else mistakes.push({ q, ans });
+
+    if (!byTopic[q.topic]) byTopic[q.topic] = { total: 0, ok: 0 };
+    byTopic[q.topic].total += 1;
+    if (ok) byTopic[q.topic].ok += 1;
+  });
+
+  const pct = Math.round((correctCount / entState.questions.length) * 100);
+  const earned = correctCount * 10;
+  if (earned > 0) {
+    addPoints(earned, "ҰБТ сынақ тесті");
+  }
+
+  let levelVerdict = "Бастапқы деңгей — формулалар мен негізгі ұғымдарды қайтала.";
+  if (pct >= 80) levelVerdict = "Жоғары деңгей! ҰБТ-ға сенімді дайындық.";
+  else if (pct >= 50) levelVerdict = "Орташа деңгей — қате шыққан тақырыптарды бекіт.";
+
+  const topicRows = Object.entries(byTopic).map(([t, st]) => {
+    const tPct = Math.round((st.ok / st.total) * 100);
+    return `<tr><td><b>${t}</b></td><td>${st.ok} / ${st.total}</td><td>${tPct}%</td></tr>`;
+  }).join("");
+
+  const mistakeHtml = mistakes.length
+    ? mistakes.map(m => `
+      <div class="feedback-box err" style="margin-top:10px;">
+        <div style="font-weight:800;">${m.q.prompt}</div>
+        <div style="font-size:0.88rem; margin-top:4px;">Сенің жауабың: <b>${m.ans !== null ? m.q.options[m.ans] : "Белгіленбеген"}</b></div>
+        <div style="font-size:0.88rem; color:var(--sea-dark);">Дұрыс жауап: <b>${m.q.options[m.q.correct]}</b></div>
+        <div style="font-size:0.88rem; margin-top:4px;">${m.q.explain}</div>
+      </div>
+    `).join("")
+    : `<div class="feedback-box ok"><b>Керемет!</b> Барлық сұраққа қатесіз жауап бердің!</div>`;
+
+  document.getElementById("entAnalysisArea").innerHTML = `
+    <div class="card" style="margin-top:20px;">
+      <div class="card-header-row">
+        <h3 style="color:var(--sea-dark);">📊 ҰБТ нәтижесін талдау</h3>
+        <span class="pill pill-easy">+${earned} ұпай қосылды</span>
+      </div>
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="stat-box"><div class="stat-lbl">Дұрыс жауап</div><div class="stat-val">${correctCount} / ${entState.questions.length}</div></div>
+        <div class="stat-box"><div class="stat-lbl">Нәтиже пайызы</div><div class="stat-val">${pct}%</div></div>
+        <div class="stat-box"><div class="stat-lbl">Білім деңгейі</div><div style="font-weight:700; color:var(--sea-dark); margin-top:6px;">${levelVerdict}</div></div>
+      </div>
+
+      <h4 style="color:var(--sea-dark); margin-bottom:8px;">Тақырыптар бойынша деңгей</h4>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead><tr><th>Тақырып</th><th>Дұрысы</th><th>Көрсеткіш</th></tr></thead>
+          <tbody>${topicRows}</tbody>
+        </table>
+      </div>
+
+      <h4 style="color:var(--sea-dark);">Қате жауаптарды қайта қарау</h4>
+      ${mistakeHtml}
+    </div>
+  `;
+}
+
+/* =========================================================================
+   9. CHALLENGES & AKTAU WATER QUIZ
+   ========================================================================= */
+function renderChallenges() {
+  const grid = document.getElementById("challengesGrid");
+  grid.innerHTML = state.challenges.map((c, idx) => `
+    <div class="card">
+      <div class="card-header-row">
+        <h3 style="color:var(--sea-dark); font-size:1.12rem;">${idx + 1}. ${c.title}</h3>
+        <span class="pill ${c.joined ? "pill-easy" : ""}">${c.joined ? "Қатысуда ✓" : "Ашық"}</span>
+      </div>
+      <p style="font-size:0.92rem; color:var(--text-main); margin-bottom:10px;">${c.desc}</p>
+      <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">
+        <b>Марапат:</b> ${c.reward}
+      </div>
+      <div style="font-size:0.86rem; color:var(--sea-dark); margin-bottom:14px;">
+        <b>Бекітілген нәтиже / үздік:</b> ${c.approvedWinner}
+      </div>
+      <button class="${c.joined ? "btn-outline" : "btn-primary"}" onclick="toggleChallengeJoin('${c.id}')">
+        ${c.joined ? "Қатысу белсенді (+10 ұпай алдың)" : "Акцияға қатысу"}
+      </button>
+    </div>
+  `).join("");
+}
+
+function toggleChallengeJoin(id) {
+  const ch = state.challenges.find(c => c.id === id);
+  if (!ch) return;
+  if (!ch.joined) {
+    ch.joined = true;
+    addPoints(10, `«${ch.title}» акциясына қатысу`);
+    saveState();
+    renderChallenges();
+  } else {
+    showToast(`Сен «${ch.title}» акциясына тіркелгенсің!`);
+  }
+}
+
+function answerAktauQuiz(idx, btn) {
+  if (state.aktauDone) {
+    showToast("Ақтаудың су құпиясы тапсырмасы орындалған!");
+    return;
+  }
+  const allBtns = document.querySelectorAll("#aktauQuizOptions .option-btn");
+  allBtns.forEach(b => b.disabled = true);
+  const res = document.getElementById("aktauQuizResult");
+  if (idx === 1) {
+    btn.classList.add("correct");
+    state.aktauDone = true;
+    addPoints(20, "Ақтаудың су құпиясы");
+    res.innerHTML = `<div class="feedback-box ok"><b>Дұрыс! (+20 ұпай)</b> Булану кезінде негізінен таза су молекулалары бөлініп, конденсацияланғанда тұщы су алынады.</div>`;
+  } else {
+    btn.classList.add("wrong");
+    allBtns[1].classList.add("correct");
+    res.innerHTML = `<div class="feedback-box err"><b>Түсіндірме:</b> Дұрыс жауабы — Б. Булану мен конденсация кезінде таза су күйін өзгертеді.</div>`;
+  }
+}
+
+/* =========================================================================
+   10. LEADERBOARD SYSTEM
+   ========================================================================= */
+let currentLbTab = "personal";
+
+function switchLeaderboard(tab) {
+  currentLbTab = tab;
+  document.getElementById("lbTabPersonal").classList.toggle("active", tab === "personal");
+  document.getElementById("lbTabWeekly").classList.toggle("active", tab === "weekly");
+  document.getElementById("lbTabClass").classList.toggle("active", tab === "class");
+  renderLeaderboard();
+}
+
+function getCombinedLeaderboard() {
+  const userEntry = {
+    name: `${state.profile.name || "Оқушы"} (Сен)`,
+    grade: state.profile.grade || "7",
+    points: state.points,
+    weekly: state.weeklyPoints,
+    isUser: true
+  };
+  return [...state.leaderboard, userEntry];
+}
+
+function renderLeaderboard() {
+  const cont = document.getElementById("leaderboardContainer");
+  const combined = getCombinedLeaderboard();
+
+  if (currentLbTab === "personal") {
+    const sorted = [...combined].sort((a, b) => b.points - a.points);
+    cont.innerHTML = `
+      <h3 style="color:var(--sea-dark); margin-bottom:12px;">Үздік оқушылар рейтингі (Жалпы ұпай)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Оқушы / Лақап ат</th><th>Сынып</th><th>Деңгей</th><th>Ұпай</th></tr></thead>
+          <tbody>
+            ${sorted.map((u, i) => `
+              <tr style="${u.isUser ? "background:#e0f7ff; font-weight:700;" : ""}">
+                <td>${i + 1}</td>
+                <td>${u.name}</td>
+                <td>${u.grade}-сынып</td>
+                <td>${getLevelInfo(u.points).name}</td>
+                <td><b>${u.points}</b></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else if (currentLbTab === "weekly") {
+    const sorted = [...combined].sort((a, b) => b.weekly - a.weekly);
+    cont.innerHTML = `
+      <h3 style="color:var(--sea-dark); margin-bottom:12px;">Апталық рейтинг</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Оқушы / Лақап ат</th><th>Сынып</th><th>Апталық ұпай</th></tr></thead>
+          <tbody>
+            ${sorted.map((u, i) => `
+              <tr style="${u.isUser ? "background:#e0f7ff; font-weight:700;" : ""}">
+                <td>${i + 1}</td>
+                <td>${u.name}</td>
+                <td>${u.grade}-сынып</td>
+                <td><b>${u.weekly}</b></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else {
+    const classTotals = {};
+    ["5", "6", "7", "8", "9", "10", "11"].forEach(g => classTotals[g] = 0);
+    combined.forEach(u => {
+      if (classTotals[u.grade] !== undefined) classTotals[u.grade] += u.points;
+    });
+    const sortedClasses = Object.entries(classTotals).sort((a, b) => b[1] - a[1]);
+    cont.innerHTML = `
+      <h3 style="color:var(--sea-dark); margin-bottom:12px;">«Сыныптар сайысы» — Сыныптар рейтингі</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Орын</th><th>Сынып</th><th>Жинақталған ұпай</th></tr></thead>
+          <tbody>
+            ${sortedClasses.map(([g, pts], i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td><b>${g}-сынып</b></td>
+                <td><b>${pts} ұпай</b></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+/* =========================================================================
+   11. REAL QR CODE MATRIX GENERATOR (ISO/IEC 18004 Byte Mode Version 3-L)
+   ========================================================================= */
+const RealQR = (function() {
+  // GF(256) arithmetic with primitive polynomial 0x11d
+  const EXP = new Uint8Array(256);
+  const LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  EXP[255] = EXP[0];
+
+  function gfMul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return EXP[(LOG[a] + LOG[b]) % 255];
+  }
+
+  function polyMul(p, q) {
+    const res = new Uint8Array(p.length + q.length - 1);
+    for (let i = 0; i < p.length; i++) {
+      for (let j = 0; j < q.length; j++) {
+        res[i + j] ^= gfMul(p[i], q[j]);
+      }
+    }
+    return res;
+  }
+
+  function rsGeneratorPoly(ecLen) {
+    let poly = new Uint8Array([1]);
+    for (let i = 0; i < ecLen; i++) {
+      poly = polyMul(poly, new Uint8Array([1, EXP[i]]));
+    }
+    return poly;
+  }
+
+  function rsEncode(data, ecLen) {
+    const gen = rsGeneratorPoly(ecLen);
+    const rem = new Uint8Array(ecLen);
+    for (let i = 0; i < data.length; i++) {
+      const factor = data[i] ^ rem[0];
+      for (let j = 0; j < ecLen - 1; j++) {
+        rem[j] = rem[j + 1] ^ gfMul(gen[j + 1], factor);
+      }
+      rem[ecLen - 1] = gfMul(gen[ecLen], factor);
+    }
+    return rem;
+  }
+
+  function utf8Bytes(str) {
+    const bytes = [];
+    for (let i = 0; i < str.length; i++) {
+      let c = str.charCodeAt(i);
+      if (c < 0x80) {
+        bytes.push(c);
+      } else if (c < 0x800) {
+        bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        const c2 = str.charCodeAt(++i);
+        const cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+        bytes.push(
+          0xf0 | (cp >> 18),
+          0x80 | ((cp >> 12) & 0x3f),
+          0x80 | ((cp >> 6) & 0x3f),
+          0x80 | (cp & 0x3f)
+        );
+      } else {
+        bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return bytes;
+  }
+
+  // Version 3-L: 29x29 modules, 55 data codewords, 15 EC codewords (total 70 codewords = 560 bits)
+  function buildMatrix(text) {
+    const N = 29;
+    const DATA_LEN = 55;
+    const EC_LEN = 15;
+
+    let raw = utf8Bytes(text || "https://aquaphysics.kz");
+    if (raw.length > DATA_LEN - 3) {
+      raw = raw.slice(0, DATA_LEN - 3);
+    }
+
+    // Bit stream: mode (0100 = 4 bits), char count (8 bits), payload, terminator (up to 4 bits), pad to byte
+    const bits = [];
+    function pushBits(val, len) {
+      for (let i = len - 1; i >= 0; i--) {
+        bits.push((val >> i) & 1);
+      }
+    }
+
+    pushBits(0b0100, 4);
+    pushBits(raw.length, 8);
+    for (const b of raw) pushBits(b, 8);
+
+    const maxBits = DATA_LEN * 8;
+    const termLen = Math.min(4, maxBits - bits.length);
+    if (termLen > 0) pushBits(0, termLen);
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const codewords = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let byte = 0;
+      for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+      codewords.push(byte);
+    }
+
+    const padBytes = [0xec, 0x11];
+    let pIdx = 0;
+    while (codewords.length < DATA_LEN) {
+      codewords.push(padBytes[pIdx % 2]);
+      pIdx++;
+    }
+
+    const ec = rsEncode(codewords, EC_LEN);
+    const full = codewords.concat(Array.from(ec));
+
+    const mat = Array.from({ length: N }, () => Array(N).fill(null));
+    const reserved = Array.from({ length: N }, () => Array(N).fill(false));
+
+    function setFunc(r, c, dark) {
+      if (r >= 0 && r < N && c >= 0 && c < N) {
+        mat[r][c] = dark;
+        reserved[r][c] = true;
+      }
+    }
+
+    function placeFinder(r0, c0) {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+          const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const border = r === 0 || r === 6 || c === 0 || c === 6;
+          const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          setFunc(rr, cc, inBox && (border || center));
+        }
+      }
+    }
+
+    placeFinder(0, 0);
+    placeFinder(0, N - 7);
+    placeFinder(N - 7, 0);
+
+    // Alignment pattern at (22, 22) for Version 3
+    const ar = 22, ac = 22;
+    for (let r = -2; r <= 2; r++) {
+      for (let c = -2; c <= 2; c++) {
+        const dark = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+        setFunc(ar + r, ac + c, dark);
+      }
+    }
+
+    // Timing patterns
+    for (let i = 8; i < N - 8; i++) {
+      setFunc(6, i, i % 2 === 0);
+      setFunc(i, 6, i % 2 === 0);
+    }
+
+    // Dark module at (4 * V + 9, 8) = (21, 8)
+    setFunc(21, 8, true);
+
+    // Reserve format info areas
+    for (let i = 0; i < 9; i++) {
+      if (!reserved[8][i]) reserved[8][i] = true;
+      if (!reserved[i][8]) reserved[i][8] = true;
+    }
+    for (let i = 0; i < 8; i++) {
+      reserved[8][N - 1 - i] = true;
+      reserved[N - 1 - i][8] = true;
+    }
+
+    // Data placement zig-zag
+    const dataBits = [];
+    for (const cw of full) {
+      for (let b = 7; b >= 0; b--) dataBits.push((cw >> b) & 1);
+    }
+
+    let bitPtr = 0;
+    let upward = true;
+    for (let col = N - 1; col >= 1; col -= 2) {
+      if (col === 6) col = 5;
+      for (let count = 0; count < N; count++) {
+        const row = upward ? (N - 1 - count) : count;
+        for (let dCol = 0; dCol <= 1; dCol++) {
+          const c = col - dCol;
+          if (!reserved[row][c]) {
+            const bit = bitPtr < dataBits.length ? dataBits[bitPtr++] : 0;
+            // Apply mask 0: (row + col) % 2 === 0
+            const masked = ((row + c) % 2 === 0) ? (bit ^ 1) : bit;
+            mat[row][c] = masked === 1;
+          }
+        }
+      }
+      upward = !upward;
+    }
+
+    // Format info for ECL L (01) and Mask 0 (000) -> data bits 01000, BCH -> 0x77c4 (15 bits)
+    const fmt15 = 0x77c4;
+    const fmtBits = [];
+    for (let i = 14; i >= 0; i--) fmtBits.push((fmt15 >> i) & 1);
+
+    const topLeftCoords = [
+      [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8], [8, 8],
+      [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
+    ];
+    for (let i = 0; i < 15; i++) {
+      const [r, c] = topLeftCoords[i];
+      mat[r][c] = fmtBits[i] === 1;
+    }
+
+    for (let i = 0; i < 8; i++) {
+      mat[8][N - 1 - i] = fmtBits[i] === 1;
+    }
+    for (let i = 8; i < 15; i++) {
+      mat[N - 15 + i][8] = fmtBits[i] === 1;
+    }
+
+    return mat;
+  }
+
+  return { buildMatrix };
+})();
+
+function drawQrMatrix(canvas, text) {
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+
+  const mat = RealQR.buildMatrix(text);
+  const N = mat.length;
+  const quiet = 2;
+  const cell = Math.floor(size / (N + quiet * 2));
+  const offset = Math.floor((size - cell * N) / 2);
+
+  ctx.fillStyle = "#041c2c";
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (mat[r][c]) {
+        ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+      }
+    }
+  }
+}
+
+function updateQrGenerator() {
+  const urlInp = document.getElementById("qrUrlInput");
+  const lblInp = document.getElementById("qrLabelText");
+  if (!urlInp || !lblInp) return;
+
+  state.qrUrl = urlInp.value.trim() || "https://aquaphysics.kz";
+  state.qrLabel = lblInp.value.trim() || "AQUA PHYSICS";
+  saveState();
+
+  document.getElementById("qrUrlPreviewText").textContent = state.qrUrl;
+  document.getElementById("qrLabelPreviewText").textContent = state.qrLabel;
+
+  const canvas = document.getElementById("qrCanvas");
+  drawQrMatrix(canvas, state.qrUrl);
+}
+
+
+function setQrPreset(url, label) {
+  document.getElementById("qrUrlInput").value = url;
+  document.getElementById("qrLabelText").value = label;
+  updateQrGenerator();
+  showToast("QR сілтемесі жаңартылды!");
+}
+
+function copyQrUrl() {
+  navigator.clipboard?.writeText(state.qrUrl).then(() => {
+    showToast("QR сілтемесі көшірілді!");
+  }).catch(() => {
+    showToast("Сілтеме: " + state.qrUrl);
+  });
+}
+
+function downloadQrPng() {
+  const qrCanvas = document.getElementById("qrCanvas");
+  const exportCanvas = document.createElement("canvas");
+  exportCanvas.width = 540;
+  exportCanvas.height = 250;
+  const ctx = exportCanvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 540, 250);
+  grad.addColorStop(0, "#023e8a");
+  grad.addColorStop(0.6, "#0096c7");
+  grad.addColorStop(1, "#48cae4");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 540, 250);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 24px sans-serif";
+  ctx.fillText("AQUA PHYSICS", 26, 56);
+
+  ctx.font = "15px sans-serif";
+  ctx.fillStyle = "#e0f7ff";
+  ctx.fillText("«Әр тамшыда — білім, әр формулада — жаңалық!»", 26, 86);
+
+  ctx.font = "bold 14px sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(state.qrLabel.slice(0, 38), 26, 126);
+
+  ctx.font = "12px sans-serif";
+  ctx.fillStyle = "#caf0f8";
+  ctx.fillText(state.qrUrl.slice(0, 44), 26, 158);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(352, 32, 162, 162);
+  ctx.drawImage(qrCanvas, 353, 33, 160, 160);
+
+  const link = document.createElement("a");
+  link.download = "aqua-physics-bottle-qr.png";
+  link.href = exportCanvas.toDataURL("image/png");
+  link.click();
+  showToast("QR жапсырма PNG файлы жүктелді!");
+}
+
+/* =========================================================================
+   12. ADMIN PANEL
+   ========================================================================= */
+function loginAdmin() {
+  const pass = document.getElementById("adminPassInput").value;
+  const err = document.getElementById("adminLoginErr");
+  if (pass === "admin123") {
+    err.textContent = "";
+    document.getElementById("adminLoginBox").style.display = "none";
+    document.getElementById("adminDashboard").style.display = "block";
+    renderAdminDashboard();
+    showToast("Әкімші панелі ашылды");
+  } else {
+    err.textContent = "Құпия сөз қате. Кілтті тексер (admin123).";
+  }
+}
+
+function renderAdminDashboard() {
+  document.getElementById("adminQCount").textContent = state.questions.length;
+  document.getElementById("adminCCount").textContent = state.challenges.length;
+  const combined = getCombinedLeaderboard();
+  document.getElementById("adminUCount").textContent = combined.length;
+  document.getElementById("adminTotalPts").textContent = combined.reduce((acc, u) => acc + u.points, 0);
+
+  const chList = document.getElementById("adminChallengesList");
+  chList.innerHTML = state.challenges.map((c, idx) => `
+    <div style="background:#f4fbff; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+      <div style="font-weight:800; color:var(--sea-dark);">${c.title}</div>
+      <div style="font-size:0.84rem; color:var(--text-muted); margin:4px 0;">Марапат: ${c.reward}</div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input type="text" id="approveInp_${idx}" value="${c.approvedWinner}" style="padding:6px 10px; font-size:0.84rem;">
+        <button class="btn-outline" style="padding:6px 12px; font-size:0.82rem;" onclick="approveChallengeReward(${idx})">Бекіту</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function approveChallengeReward(idx) {
+  const val = document.getElementById("approveInp_" + idx).value.trim();
+  if (!val) return;
+  state.challenges[idx].approvedWinner = val;
+  saveState();
+  showToast("Марапат нәтижесі бекітілді!");
+}
+
+function adminAddQuestion() {
+  const grade = document.getElementById("newQGrade").value;
+  const diff = document.getElementById("newQDiff").value;
+  const topic = document.getElementById("newQTopic").value.trim() || "Физика";
+  const prompt = document.getElementById("newQPrompt").value.trim();
+  const optsRaw = document.getElementById("newQOptions").value.split(",").map(s => s.trim()).filter(Boolean);
+  const explain = document.getElementById("newQExplain").value.trim() || "Әкімші қосқан жаңа тапсырма.";
+
+  if (!prompt || optsRaw.length < 2) {
+    showToast("Сұрақ мәтінін және кемінде 2 жауап нұсқасын толтыр!");
+    return;
+  }
+
+  while (optsRaw.length < 4) {
+    optsRaw.push("Қосымша нұсқа");
+  }
+
+  state.questions.unshift({
+    id: "custom_" + Date.now(),
+    grade,
+    diff,
+    type: "mcq",
+    topic,
+    prompt,
+    options: optsRaw.slice(0, 4),
+    correct: 0,
+    explain
+  });
+
+  document.getElementById("newQTopic").value = "";
+  document.getElementById("newQPrompt").value = "";
+  document.getElementById("newQOptions").value = "";
+  document.getElementById("newQExplain").value = "";
+
+  saveState();
+  showToast("Жаңа тапсырма сұрақтар базасына қосылды!");
+}
+
+function adminAddChallenge() {
+  const title = document.getElementById("newChTitle").value.trim();
+  const reward = document.getElementById("newChReward").value.trim() || "Арнайы Aqua марапаты";
+  if (!title) {
+    showToast("Акция атауын жаз!");
+    return;
+  }
+  state.challenges.push({
+    id: "ch_" + Date.now(),
+    title,
+    desc: "Әкімші ашқан жаңа білім челленджі.",
+    reward,
+    approvedWinner: "Тіркелу ашық",
+    joined: false
+  });
+  document.getElementById("newChTitle").value = "";
+  document.getElementById("newChReward").value = "";
+  saveState();
+  renderChallenges();
+  showToast("Жаңа акция қосылды!");
+}
+
+
+function applyQrDeepLinkParams() {
+  const params = new URLSearchParams(window.location.search);
+  const qrUrlParam = params.get("qr_url") || params.get("url");
+  const qrLabelParam = params.get("qr_label") || params.get("label");
+  const tabParam = params.get("tab");
+  const gradeParam = params.get("grade");
+
+  if (qrUrlParam) {
+    state.qrUrl = qrUrlParam.trim();
+    const inp = document.getElementById("qrUrlInput");
+    if (inp) inp.value = state.qrUrl;
+  }
+  if (qrLabelParam) {
+    state.qrLabel = qrLabelParam.trim();
+    const lbl = document.getElementById("qrLabelText");
+    if (lbl) lbl.value = state.qrLabel;
+  }
+  if (gradeParam && ["5","6","7","8","9","10","11"].includes(gradeParam)) {
+    state.profile.grade = gradeParam;
+    activeCurrGrade = gradeParam;
+    const fg = document.getElementById("filterGrade");
+    if (fg) fg.value = gradeParam;
+  }
+  saveState();
+  updateQrGenerator();
+
+  const validTabs = ["home","profile","curriculum","practice","formulas","ent","challenges","leaderboard","qr","admin"];
+  if (tabParam && validTabs.includes(tabParam)) {
+    navigateTo(tabParam);
+  }
+}
+
+/* =========================================================================
+   13. INITIALIZATION
+   ========================================================================= */
+function initBubbles() {
+  const layer = document.getElementById("bubblesLayer");
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement("div");
+    b.className = "bubble";
+    const size = 14 + Math.random() * 38;
+    b.style.width = size + "px";
+    b.style.height = size + "px";
+    b.style.left = Math.random() * 100 + "%";
+    b.style.animationDuration = (9 + Math.random() * 12) + "s";
+    b.style.animationDelay = (-Math.random() * 14) + "s";
+    layer.appendChild(b);
+  }
+}
+
+initBubbles();
+syncAllUI();
+renderCurriculum();
+renderFormulas();
+renderChallenges();
+renderLeaderboard();
+applyQrDeepLinkParams();
+loadNextQuestion();
+</script>
+</body>
+</html>
